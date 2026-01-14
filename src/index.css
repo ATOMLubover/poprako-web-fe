@@ -1,0 +1,48 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family:
+    "Mizuki",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+@font-face {
+  font-family: "Mizuki";
+  src: url("./assets/JetBrainsMonoNerdFont-Regular-v1.2.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 应用到全局 */
+button,
+input,
+select,
+textarea,
+body {
+  font-family: inherit;
+}
+
+/* 主题变量定义 */
+.theme-cloud {
+  --theme-primary: 74, 111, 165;
+  --theme-surface: 230, 240, 250;
+  --theme-hover: 217, 231, 248;
+}
+
+.theme-mist {
+  --theme-primary: 25, 94, 59;
+  --theme-surface: 227, 242, 229;
+  --theme-hover: 216, 237, 225;
+}
+
+.theme-rose {
+  --theme-primary: 163, 97, 97;
+  --theme-surface: 255, 245, 245;
+  --theme-hover: 251, 226, 226;
+}
