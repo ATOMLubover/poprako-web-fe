@@ -1,13 +1,30 @@
-import type { BarArgs } from "@/components/common/MultiProgressBar";
 import cn from "classnames";
-import MultiProgressBar from "@/components/common/MultiProgressBar";
+import { fetchComicBriefList } from "@/features/comic-list/api/comic";
+import { useEffect, useState } from "react";
+import LoadingDots from "@/components/common/LodingDots";
+import type { ComicBrief } from "@/features/comic-list/types/comic";
+import LoginCard from "@/features/login/components/LoginCard";
 
 export default function TestPage() {
-  const overlappingBars: BarArgs[] = [
-    { progressPercent: 90, barColorClass: "bg-slate-300" }, // Bottom Layer
-    { progressPercent: 65, barColorClass: "bg-blue-500" }, // Middle Layer
-    { progressPercent: 30, barColorClass: "bg-emerald-500" }, // Top Layer
-  ];
+  const [briefList, setBriefList] = useState<ComicBrief[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 挂载时加载 漫画简略信息列表
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+
+      const list = await fetchComicBriefList({
+        limit: 5,
+        offset: 0,
+      });
+      setBriefList(list);
+
+      setIsLoading(false);
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <div
@@ -16,7 +33,7 @@ export default function TestPage() {
         "bg-transparent",
       )}
     >
-      <MultiProgressBar bars={overlappingBars}/>
+      {isLoading ? <LoadingDots /> : <LoginCard />}
     </div>
   );
 }

@@ -1,43 +1,30 @@
 import cn from "classnames";
 
 export default function LoadingDots() {
-  const defaultDotStyle = cn(
-    "w-3 h-3 rounded-full",
-    "bg-blue-300",
+  const dotStyle = cn(
+    "h-1.5 w-1.5 rounded-full",
+    "bg-current",
     "animate-[dot-pulse_1s_infinite_ease-in-out]",
   );
 
   return (
-    <div
-      className={cn(
-        "flex items-center justify-center space-x-1",
-        "min-h-4 bg-transparent p-2",
-      )}
+    <span
+      className={cn("inline-flex items-center justify-center gap-2", "px-1")}
     >
-      <div className="flex items-center justify-center gap-2">
-        {/* 三个跳动的点 */}
-        <div className={defaultDotStyle}></div>
-        <div className={cn(defaultDotStyle, "[animation-delay:0.2s]")}></div>
-        <div className={cn(defaultDotStyle, "[animation-delay:0.4s]")}></div>
-      </div>
+      <span className={dotStyle} />
+      <span className={cn(dotStyle, "[animation-delay:0.15s]")} />
+      <span className={cn(dotStyle, "[animation-delay:0.3s]")} />
 
-      {/* 注入动画关键帧 */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
             @keyframes dot-pulse {
-                0%, 100% {
-                    transform: scale(0.5);
-                    opacity: 0.3;
-                }
-                50% {
-                    transform: scale(1);
-                    opacity: 1;
-                }
+              0%,100% { transform: scale(0.6); opacity: 0.35 }
+              50% { transform: scale(1); opacity: 1 }
             }
           `,
         }}
       />
-    </div>
+    </span>
   );
 }

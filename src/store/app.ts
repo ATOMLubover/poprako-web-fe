@@ -1,19 +1,26 @@
+import type { UserInfo } from "@/types/user";
 import { create } from "zustand";
 
 // 运行时的全局状态类型定义
 export type AppState = {
   // 以下字段在登录后必须全部填充
-  userId: string | null;
+  currUser: UserInfo | null;
   token: string | null;
+
+  setCurrUser: (user: UserInfo) => void;
+  setToken: (token: string) => void;
+
+  getCurrUser: () => UserInfo | null;
+  getToken: () => string | null;
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
-  userId: null,
+  currUser: null,
   token: null,
 
-  setUserId: (userId: string) => set({ userId }),
+  setCurrUser: (user: UserInfo) => set({ currUser: user }),
   setToken: (token: string) => set({ token }),
 
-  getUserId: () => get().userId,
+  getCurrUser: () => get().currUser,
   getToken: () => get().token,
 }));

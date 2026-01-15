@@ -11,6 +11,13 @@ export const router = createBrowserRouter([
         path: "test",
         element: <TestPage />,
       },
+      {
+        path: "login",
+        lazy: () =>
+          import("@/pages/LoginPage").then((module) => ({
+            element: <module.default />,
+          })),
+      },
     ],
   },
 ]);

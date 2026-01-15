@@ -11,6 +11,12 @@ body,
     sans-serif;
 }
 
+body {
+  background-color: #f3f4f6; /* gray-100：#f3f4f6 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 @font-face {
   font-family: "Mizuki";
   src: url("./assets/JetBrainsMonoNerdFont-Regular-v1.2.ttf") format("truetype");
@@ -28,21 +34,47 @@ body {
   font-family: inherit;
 }
 
-/* 主题变量定义 */
-.theme-cloud {
-  --theme-primary: 74, 111, 165;
-  --theme-surface: 230, 240, 250;
-  --theme-hover: 217, 231, 248;
-}
-
 .theme-mist {
-  --theme-primary: 25, 94, 59;
-  --theme-surface: 227, 242, 229;
-  --theme-hover: 216, 237, 225;
+  --theme-primary: #436d58;
+  --theme-surface: #f2f9f5;
+  --theme-secondary: #e3f2e5;
+  --theme-hover: #d8ede1;
+  --theme-border: rgba(15, 23, 42, 0.04);
+  --theme-border-hover: rgba(15, 23, 42, 0.08);
+}
+.theme-cloud {
+  --theme-primary: #5676a1;
+  --theme-surface: #f2f8ff;
+  --theme-secondary: #f0f7ff;
+  --theme-hover: #e1effe;
+  --theme-border: rgba(15, 23, 42, 0.04);
+  --theme-border-hover: rgba(15, 23, 42, 0.08);
+}
+.theme-rose {
+  --theme-primary: #a36161;
+  --theme-surface: #fffafa;
+  --theme-secondary: #fff5f5;
+  --theme-hover: #fbe2e2;
+  --theme-border: rgba(15, 23, 42, 0.04);
+  --theme-border-hover: rgba(15, 23, 42, 0.08);
 }
 
-.theme-rose {
-  --theme-primary: 163, 97, 97;
-  --theme-surface: 255, 245, 245;
-  --theme-hover: 251, 226, 226;
+/* Hide browser native password reveal / clear buttons to avoid duplicate icons */
+input::-ms-clear,
+input::-ms-reveal {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Chrome / WebKit: try to hide decoration container and autofill buttons */
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-textfield-decoration-container {
+  display: none !important;
+}
+
+/* Ensure inputs don't show native appearance that could include controls */
+input {
+  -webkit-appearance: none;
+  appearance: none;
 }

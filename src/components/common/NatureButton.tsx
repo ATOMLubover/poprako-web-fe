@@ -11,10 +11,12 @@ type Props = {
   /** 颜色样式，可选 */
   variant?: Variant;
   isDisabled?: boolean;
-  /** 以像素为单位，默认 15 */
+  /** 以 rem 为单位，默认 15 */
   fontSize?: number;
-  /** 以像素为单位，默认 50 */
+  /** 以 rem 为单位，默认 50 */
   minWidth?: number;
+  /** 注入的属性类 */
+  className?: string;
 };
 
 // 适应文本大小的自然风格按钮组件
@@ -27,6 +29,7 @@ export default function NatureButton(props: Props) {
     children = null,
     fontSize = 15,
     minWidth = 50,
+    className = "",
   } = props;
 
   const [isLoading, setIsLoading] = useState(false);
@@ -57,8 +60,8 @@ export default function NatureButton(props: Props) {
   };
 
   const dynStyles: CSSProperties = {
-    minWidth: `${minWidth}px`,
-    fontSize: `${fontSize}px`,
+    minWidth: `${minWidth}rem`,
+    fontSize: `${fontSize}rem`,
   };
 
   return (
@@ -67,30 +70,34 @@ export default function NatureButton(props: Props) {
       disabled={isDisabled || isLoading}
       className={cn(
         "relative inline-flex items-center justify-center",
-        "px-2.5 py-1",
-        "rounded-sm",
-        "text-[15px] font-medium tracking-[0.5px] whitespace-nowrap",
-        "cursor-pointer outline-none",
-
-        "transition-all duration-250 ease-in-out",
-
-        "active:scale-99 active:brightness-90",
-        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40",
+        "rounded-lg px-3 py-1 font-medium",
+        "cursor-pointer border transition-all duration-300 ease-in-out outline-none",
 
         variant === "mist" && "theme-mist",
         variant === "rose" && "theme-rose",
         variant === "cloud" && "theme-cloud",
 
-        "bg-[rgb(var(--theme-surface))] text-[rgb(var(--theme-primary))]",
-        "border-2 border-solid border-transparent",
+        "bg-(--theme-secondary)",
+        "text-(--theme-primary)",
+        "border-(--theme-border)",
+        "shadow-sm",
 
-        "hover:border-[rgb(var(--theme-primary))] hover:bg-[rgb(var(--theme-hover))]",
-        "focus:border-[rgb(var(--theme-primary))] focus:ring-0",
-        "active:border-[rgb(var(--theme-primary))] active:brightness-90",
+        "hover:bg-(--theme-hover)",
+        "hover:border-(--theme-border-hover)",
+        "hover:scale-[1.01]",
+        "hover:shadow-md",
+
+        "active:scale-[0.97] active:brightness-95",
+        "disabled:cursor-not-allowed disabled:opacity-40 disabled:grayscale-50",
+
+        className,
       )}
       style={dynStyles}
     >
-      {isLoading ? <LoadingDots /> : children}
+      {/** 为了布局稳定，固定大小 */}
+      <div className="flex h-4 items-center justify-center">
+        {isLoading ? <LoadingDots /> : children}
+      </div>
     </button>
   );
 }
