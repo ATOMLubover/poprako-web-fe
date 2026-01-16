@@ -14,9 +14,11 @@ export type Props = {
   height?: number;
 };
 
-export default function MultiProgressBar(props: Props) {
-  const { bars = [], width = 300, height = 8 } = props;
-
+export default function MultiProgressBar({
+  bars = [],
+  width = 300,
+  height = 8,
+}: Props) {
   const sizeStyle: React.CSSProperties = {
     width: `${width}rem`,
     height: `${height}rem`,

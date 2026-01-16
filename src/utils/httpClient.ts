@@ -1,9 +1,5 @@
 // src/utils/request.ts
-import axios, {
-  type AxiosInstance,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-} from "axios";
+import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { getAuthToken } from "./authStore";
 
 const config: AxiosRequestConfig = {
@@ -14,9 +10,9 @@ const config: AxiosRequestConfig = {
   },
 };
 
-const service: AxiosInstance = axios.create(config);
+const SERVICE = axios.create(config);
 
-service.interceptors.request.use(
+SERVICE.interceptors.request.use(
   (config) => {
     // 添加 auth token 到请求头
     const token = getAuthToken();
@@ -33,7 +29,7 @@ service.interceptors.request.use(
 );
 
 // 响应拦截器
-service.interceptors.response.use(
+SERVICE.interceptors.response.use(
   (response: AxiosResponse) => {
     /**
      * 统一后端返回的格式如下：
@@ -55,4 +51,4 @@ service.interceptors.response.use(
   },
 );
 
-export default service;
+export default SERVICE;

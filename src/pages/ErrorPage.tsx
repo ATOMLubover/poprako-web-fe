@@ -14,15 +14,13 @@ export type Props = {
   onRetry?: () => void;
 };
 
-export default function ErrorPage(props: Props) {
-  const {
-    code = "404",
-    title = "页面未找到",
-    message = "抱歉，我们似乎在森林中迷路了。您访问的页面可能已被移除或暂时不可用。",
-    onGoHome,
-    onRetry,
-  } = props;
-
+export default function ErrorPage({
+  code = "404",
+  title = "页面未找到",
+  message = "抱歉，我们似乎在森林中迷路了。访问的页面可能已被移除或暂时不可用。",
+  onGoHome,
+  onRetry,
+}: Props) {
   const styles = {
     // 整体容器：全屏，居中，纯白背景
     container: cn(

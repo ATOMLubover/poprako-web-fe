@@ -17,14 +17,20 @@ export type Props = {
   className?: string;
 };
 
-export default function IconInputRow(props: Props) {
-  const { password = false } = props;
+export default function IconInputRow({
+  icon,
+  placeholder,
+  value,
+  onChange,
+  password,
+  className,
+}: Props) {
   const [showPassword, setShowPassword] = useState(false);
 
   const inputType = password ? (showPassword ? "text" : "password") : "text";
 
   return (
-    <div className={cn("group relative", props.className)}>
+    <div className={cn("group relative", className)}>
       {/* 左侧图标 - 绝对定位 */}
       <div
         className={cn(
@@ -33,7 +39,7 @@ export default function IconInputRow(props: Props) {
           "group-focus-within:text-slate-600",
         )}
       >
-        {props.icon}
+        {icon}
       </div>
 
       {/* 输入框本体 */}
@@ -51,9 +57,9 @@ export default function IconInputRow(props: Props) {
           "focus:border-slate-300 focus:ring-0 focus:outline-none",
         )}
         type={inputType}
-        placeholder={props.placeholder}
-        value={props.value}
-        onChange={(e) => props.onChange?.(e.target.value)}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
       />
 
       {/* 右侧眼睛切换按钮 */}

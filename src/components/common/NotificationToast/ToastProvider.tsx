@@ -10,9 +10,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export default function ToastProvider(props: Props) {
-  const { children } = props;
-
+export default function ToastProvider({ children }: Props) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const removeToast = useCallback((id: string) => {

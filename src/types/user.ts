@@ -3,6 +3,8 @@ export type UserInfo = {
   qq: string;
   nickname: string;
 
+  isAdmin: boolean;
+
   assignedTranslatorAt?: Date;
   assignedProofreaderAt?: Date;
   assignedTypesetterAt?: Date;

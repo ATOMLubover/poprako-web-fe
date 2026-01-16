@@ -11,9 +11,7 @@ export type Props = {
 /**
  * 单个 Toast 组件（更加紧凑的样式）
  */
-export default function ToastItem(props: Props) {
-  const { toast, onRemove } = props;
-
+export default function ToastItem({ toast, onRemove }: Props) {
   const [isVisible, setIsVisible] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
 

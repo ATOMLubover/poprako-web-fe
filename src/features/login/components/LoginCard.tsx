@@ -8,6 +8,7 @@ import type { LoginArgs } from "../types";
 import { saveAuthToken } from "@/utils/authStore";
 import { useToast } from "@/components/common/NotificationToast";
 import { useAppStore } from "@/store/app";
+import { useNavigate } from "react-router-dom";
 
 const verifyLoginArgs = (args: LoginArgs): Error | null => {
   if (!args.qq) {
@@ -29,12 +30,18 @@ export default function LoginCard() {
     invitationCode: "",
   });
 
+  // 点击登录按钮时的加载状态
   const [isLogining, setIsLogining] = useState(false);
 
+  // 弹窗提示
   const { showToast } = useToast();
 
+  // 登录成功使用
   const setToken = useAppStore((state) => state.setToken);
   const setCurrUser = useAppStore((state) => state.setCurrUser);
+
+  // 跳转使用
+  const navigate = useNavigate();
 
   const handleLogin = async () => {
     const verifyError = verifyLoginArgs(loginArgs);
@@ -45,7 +52,6 @@ export default function LoginCard() {
 
     setIsLogining(true);
 
-    // 异常会被直接抛出
     try {
       // 先尝试登录获取 token
       const token = await loginUser(loginArgs);
@@ -61,6 +67,9 @@ export default function LoginCard() {
       setCurrUser(userInfo);
 
       showToast("success", "登录成功！", 2000);
+
+      // 跳转到 dashboard 页面
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       showToast("error", "登录失败，请检查网络或稍后重试", 3000);
 

@@ -20,18 +20,15 @@ type Props = {
 };
 
 // 适应文本大小的自然风格按钮组件
-export default function NatureButton(props: Props) {
-  // 解构 props，并设置默认值
-  const {
-    onClick,
-    variant = "mist",
-    isDisabled = false,
-    children = null,
-    fontSize = 15,
-    minWidth = 50,
-    className = "",
-  } = props;
-
+export default function NatureButton({
+  onClick,
+  variant = "mist",
+  isDisabled = false,
+  children = null,
+  fontSize = 15,
+  minWidth = 50,
+  className = "",
+}: Props) {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleClick = async () => {
