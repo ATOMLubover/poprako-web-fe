@@ -66,3 +66,31 @@ export const checkCurrUserRoles = (roles: UserRole[]) => {
 
   return checkUserRoles(currUser, roles);
 };
+
+export const getRoles = (user: UserInfo) => {
+  const roles: UserRole[] = [];
+
+  if (user.isAdmin) {
+    roles.push("admin");
+  }
+  if (user.assignedTranslatorAt) {
+    roles.push("translator");
+  }
+  if (user.assignedProofreaderAt) {
+    roles.push("proofreader");
+  }
+  if (user.assignedTypesetterAt) {
+    roles.push("typesetter");
+  }
+  if (user.assignedRedrawerAt) {
+    roles.push("redrawer");
+  }
+  if (user.assignedReviewerAt) {
+    roles.push("reviewer");
+  }
+  if (user.assignedUploaderAt) {
+    roles.push("uploader");
+  }
+
+  return roles;
+};

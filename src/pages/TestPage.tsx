@@ -24,6 +24,12 @@ export default function TestPage() {
     nickname: "未登录用户",
     qq: "123456789123",
     isAdmin: false,
+    assignedTranslatorAt: new Date(),
+    assignedProofreaderAt: new Date(),
+    assignedTypesetterAt: new Date(),
+    assignedRedrawerAt: new Date(),
+    assignedReviewerAt: new Date(),
+    assignedUploaderAt: new Date(),
     createdAt: new Date(),
     updatedAt: new Date(),
   };

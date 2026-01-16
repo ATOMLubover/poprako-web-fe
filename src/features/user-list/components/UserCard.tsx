@@ -1,6 +1,9 @@
 import type { UserInfo } from "@/types/user";
 import cn from "classnames";
 import mockImg from "../../../../mock/zipped_catbug.png";
+import RoleTag from "./RoleTag";
+import { getRoles } from "@/utils/user";
+import { formatDate } from "@/utils/date";
 
 type Props = {
   user: UserInfo;
@@ -12,26 +15,44 @@ export default function UserCard({ user }: Props) {
   return (
     <div
       className={cn(
-        "flex h-20 w-60",
-
+        "flex h-26 w-64 px-2 py-1",
         "items-center rounded-md border border-gray-200",
-        "bg-white px-2 py-1 shadow-sm",
+        "bg-white shadow-sm",
+
+        "transition-all duration-400",
+        "hover:shadow-md hover:brightness-99 hover:saturate-105",
+        "hover:cursor-pointer hover:border-slate-400 hover:ease-in-out",
       )}
     >
       {/** 左侧 img 容器 */}
       <div>
         <img
           src={mockImg}
-          className="h-full w-15 rounded-full object-cover"
+          className="h-22 w-20 shrink-0 rounded-full object-cover"
         />
       </div>
 
+      {/** 中间分割线 */}
+      <hr className="mx-3 h-16 w-px bg-gray-300" />
+
       {/** 右侧用户信息容器 */}
-      <div className="ml-4 flex flex-col justify-center">
+      <div className="ml-1 flex w-full flex-col justify-center">
         {/** 用户名 */}
         <span className={cn("text-sm font-semibold text-[#2e3c33]")}>
           {user.nickname}
         </span>
+
+        {/** 分工标签容器 */}
+        <div className="my-1 flex flex-wrap gap-1">
+          {getRoles(user).map((role) => (
+            <RoleTag role={role} />
+          ))}
+        </div>
+
+        {/** 注册日期 */}
+        <div className="text-right text-[10px] text-gray-500">
+          {formatDate(user.createdAt)}
+        </div>
       </div>
     </div>
   );
