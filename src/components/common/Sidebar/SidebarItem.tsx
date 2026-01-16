@@ -25,7 +25,7 @@ export default function SidebarItem({
     <button
       onClick={onClick}
       className={cn(
-        "group/item relative flex h-12 w-full items-center rounded-lg px-3",
+        "group/item relative flex h-11 w-full items-center rounded-lg px-3",
         "border border-transparent transition-all duration-200 ease-in-out",
         "outline-none focus:ring-2 focus:ring-[#c8e6c9]/50",
         isActive
@@ -42,7 +42,7 @@ export default function SidebarItem({
           className={cn(
             "transition-transform duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]",
             "group-hover/item:scale-110 group-hover/item:-rotate-6", // 悬停时的俏皮弹跳
-            isActive && "fill-current opacity-100",
+            // isActive && "fill-current opacity-10",
           )}
         />
       </span>

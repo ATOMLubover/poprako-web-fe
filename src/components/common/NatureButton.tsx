@@ -12,8 +12,9 @@ type Props = {
   variant?: Variant;
   isDisabled?: boolean;
   /** 以 rem 为单位，默认 15 */
+  /** 以 rem 为单位，默认 1 */
   fontSize?: number;
-  /** 以 rem 为单位，默认 50 */
+  /** 以 rem 为单位，默认 5 */
   minWidth?: number;
   /** 注入的属性类 */
   className?: string;
@@ -25,8 +26,8 @@ export default function NatureButton({
   variant = "mist",
   isDisabled = false,
   children = null,
-  fontSize = 15,
-  minWidth = 50,
+  fontSize = 1,
+  minWidth = 5,
   className = "",
 }: Props) {
   const [isLoading, setIsLoading] = useState(false);

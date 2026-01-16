@@ -6,10 +6,13 @@ import { getRoles } from "@/utils/user";
 import { formatDate } from "@/utils/date";
 
 type Props = {
+  /** 用户信息 */
   user: UserInfo;
+  /** 点击回调 */
+  onClick?: () => void;
 };
 
-export default function UserCard({ user }: Props) {
+export default function UserCard({ user, onClick }: Props) {
   // 左侧是头像区域，右侧是用户信息区域
   // 右侧从上到下依次为：用户名、角色标签、注册日期
   return (
@@ -20,15 +23,20 @@ export default function UserCard({ user }: Props) {
         "bg-white shadow-sm",
 
         "transition-all duration-400",
-        "hover:shadow-md hover:brightness-99 hover:saturate-105",
-        "hover:cursor-pointer hover:border-slate-400 hover:ease-in-out",
+        "hover:bg-[#f6fff7] hover:shadow-md",
+        "hover:cursor-pointer hover:border-emerald-300 hover:ease-in-out",
+        "group",
       )}
+      onClick={onClick}
     >
       {/** 左侧 img 容器 */}
-      <div>
+      <div className="shrink-0">
         <img
           src={mockImg}
-          className="h-22 w-20 shrink-0 rounded-full object-cover"
+          className={cn(
+            "h-22 w-20 shrink-0 rounded-full object-cover",
+            "transition-transform duration-300 ease-in-out group-hover:scale-103",
+          )}
         />
       </div>
 

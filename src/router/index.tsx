@@ -38,7 +38,9 @@ export const router = createBrowserRouter([
       {
         path: "login",
         loader: () =>
-          import("@/pages/LoginPage.loader").then((m) => m.loginPageLoader()),
+          import("@/pages/loader/LoginPage.loader").then((m) =>
+            m.loginPageLoader(),
+          ),
         lazy: () =>
           import("@/pages/LoginPage").then((m) => ({
             element: <m.default />,
@@ -67,6 +69,23 @@ export const router = createBrowserRouter([
               import("@/pages/ComicPanelPage").then((m) => ({
                 element: <m.default />,
               })),
+          },
+          {
+            path: "user-panel",
+            lazy: () =>
+              import("@/pages/UserPanelPage").then((m) => ({
+                element: <m.default />,
+              })),
+            children: [
+              {
+                id: "user-list",
+                path: "list",
+                lazy: () =>
+                  import("@/features/user-list").then((m) => ({
+                    element: <m.UserList />,
+                  })),
+              },
+            ],
           },
           {
             path: "translator",

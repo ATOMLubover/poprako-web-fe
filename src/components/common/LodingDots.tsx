@@ -1,6 +1,10 @@
 import cn from "classnames";
 
-export default function LoadingDots() {
+type Props = {
+  className?: string;
+};
+
+export default function LoadingDots({ className = "" }: Props) {
   const dotStyle = cn(
     "h-1.5 w-1.5 rounded-full",
     "bg-current",
@@ -9,7 +13,11 @@ export default function LoadingDots() {
 
   return (
     <span
-      className={cn("inline-flex items-center justify-center gap-2", "px-1")}
+      className={cn(
+        "inline-flex items-center justify-center gap-2",
+        "px-1",
+        className,
+      )}
     >
       <span className={dotStyle} />
       <span className={cn(dotStyle, "[animation-delay:0.15s]")} />

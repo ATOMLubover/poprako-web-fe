@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Settings,
   Star,
+  User,
   Wrench,
 } from "lucide-react";
 import type { NavConfig } from "./types";
@@ -10,9 +11,15 @@ import type { NavConfig } from "./types";
 export const MAIN_NAV: NavConfig[] = [
   {
     id: "comic-panel",
-    label: "漫画列表",
+    label: "漫画仪表盘",
     icon: LayoutDashboard,
     path: "/comic-panel",
+  },
+  {
+    id: "user-panel",
+    label: "成员列表",
+    icon: User,
+    path: "/user-panel",
   },
   {
     id: "translator",

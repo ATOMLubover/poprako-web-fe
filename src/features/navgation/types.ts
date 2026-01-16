@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 export type NavId =
   | "comic-panel"
+  | "user-panel"
   | "translator"
   | "symbols"
   | "toolbox"
