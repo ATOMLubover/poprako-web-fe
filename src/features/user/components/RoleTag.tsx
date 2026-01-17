@@ -1,5 +1,5 @@
 import type { UserRole } from "@/utils/user";
-import { ROLE_STYLES } from "../const";
+import { ROLE_STYLES } from "../const/userRole";
 import NatureTag from "@/components/common/NatureTag";
 
 type Props = {

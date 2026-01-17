@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import cn from "classNames";
+import cn from "classnames";
 
 export default function UserPanelPage() {
   return (

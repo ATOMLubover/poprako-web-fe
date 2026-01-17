@@ -1,8 +1,8 @@
 import cn from "classnames";
 import LoadingDots from "@/components/common/LodingDots";
 import { useAppStore } from "@/store/app";
-import UserCard from "@/features/user-list/components/UserCard";
 import { useEffect, useState } from "react";
+import { NatureSelect, type Option } from "@/components/common/NatureSelect";
 
 export default function TestPage() {
   const getCurrUser = useAppStore((state) => state.getCurrUser);
@@ -12,6 +12,7 @@ export default function TestPage() {
   useEffect(() => {
     const fetchData = async () => {
       // setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setIsLoading(false);
     };
@@ -19,20 +20,20 @@ export default function TestPage() {
     fetchData();
   }, []);
 
-  const user = getCurrUser() || {
-    id: "111",
-    nickname: "未登录用户",
-    qq: "123456789123",
-    isAdmin: false,
-    assignedTranslatorAt: new Date(),
-    assignedProofreaderAt: new Date(),
-    assignedTypesetterAt: new Date(),
-    assignedRedrawerAt: new Date(),
-    assignedReviewerAt: new Date(),
-    assignedUploaderAt: new Date(),
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
+  const options: Option[] = [
+    {
+      id: "opt-1",
+      text: "选项1",
+    },
+    {
+      id: "opt-2",
+      text: "选项2",
+    },
+    {
+      id: "opt-3",
+      text: "选项3",
+    },
+  ];
 
   return (
     <div
@@ -41,7 +42,11 @@ export default function TestPage() {
         "bg-transparent",
       )}
     >
-      {isLoading ? <LoadingDots /> : <UserCard user={user} />}
+      {isLoading ? (
+        <LoadingDots />
+      ) : (
+        <NatureSelect hintText="请选择" options={options} />
+      )}
     </div>
   );
 }

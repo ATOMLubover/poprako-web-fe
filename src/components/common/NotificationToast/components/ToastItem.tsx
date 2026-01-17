@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { X } from "lucide-react";
 import cn from "classnames";
-import type { Toast } from "./types";
+import type { Toast } from "./types/types";
 
 export type Props = {
   toast: Toast;

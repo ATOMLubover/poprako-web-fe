@@ -1,3 +1,3 @@
-export * from "./types";
-export { default as ToastProvider } from "./ToastProvider";
-export { useToast } from "./hooks";
+export * from "./types/types";
+export { default as ToastProvider } from "./components/ToastProvider";
+export { useToast } from "./hooks/toast";

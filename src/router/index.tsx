@@ -81,7 +81,7 @@ export const router = createBrowserRouter([
                 id: "user-list",
                 path: "list",
                 lazy: () =>
-                  import("@/features/user-list").then((m) => ({
+                  import("@/features/user").then((m) => ({
                     element: <m.UserList />,
                   })),
               },

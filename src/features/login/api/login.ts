@@ -1,27 +1,18 @@
 import httpClient from "@/utils/httpClient";
-import type { LoginArgs } from "./types";
+import type { LoginArgs } from "../types/login";
 import type { UserInfo } from "@/types/user";
+import type { RawUserInfo } from "@/types/api-raw/user";
+import type { RawLoginArgs, RawLoginReply } from "../types/raw/login";
 
 export const loginUser = async (args: LoginArgs) => {
-  type RawArgs = {
-    qq: string;
-    password: string;
-    nickname?: string;
-    invitation_code?: string;
-  };
-
-  type RawReply = {
-    token: string;
-  };
-
-  const rawArgs: RawArgs = {
+  const rawArgs: RawLoginArgs = {
     qq: args.qq,
     password: args.password,
     nickname: args.nickname,
     invitation_code: args.invitationCode,
   };
 
-  const reply: RawReply = await httpClient.post("/login", {
+  const reply: RawLoginReply = await httpClient.post("/login", {
     method: "POST",
     body: JSON.stringify(rawArgs),
   });
@@ -30,24 +21,7 @@ export const loginUser = async (args: LoginArgs) => {
 };
 
 export const fetchCurrUser = async () => {
-  type RawReply = {
-    id: string;
-    qq: string;
-    nickname: string;
-    is_admin: boolean;
-
-    assigned_translator_at?: string;
-    assigned_proofreader_at?: string;
-    assigned_typesetter_at?: string;
-    assigned_redrawer_at?: string;
-    assigned_reviewer_at?: string;
-    assigned_uploader_at?: string;
-
-    created_at: string;
-    updated_at: string;
-  };
-
-  const userInfo: RawReply = await httpClient.get("/users/me", {
+  const userInfo: RawUserInfo = await httpClient.get("/users/me", {
     method: "GET",
   });
 

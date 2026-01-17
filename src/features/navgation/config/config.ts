@@ -6,7 +6,7 @@ import {
   User,
   Wrench,
 } from "lucide-react";
-import type { NavConfig } from "./types";
+import type { NavConfig } from "../types/types";
 
 export const MAIN_NAV: NavConfig[] = [
   {

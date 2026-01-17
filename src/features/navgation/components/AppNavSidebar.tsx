@@ -1,6 +1,6 @@
 import { SidebarContainer, SidebarItem } from "@/components/common/Sidebar";
 import AppLogoRow from "./AppLogoRow";
-import { FOOTER_NAV, MAIN_NAV } from "../config";
+import { FOOTER_NAV, MAIN_NAV } from "../config/config";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export default function AppNavSidebar() {

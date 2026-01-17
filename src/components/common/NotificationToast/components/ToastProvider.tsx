@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from "react";
 import cn from "classnames";
-import type { Toast, ToastType } from "./types";
+import type { Toast, ToastType } from "../types/types";
 import ToastItem from "./ToastItem";
-import { ToastContext } from "./hooks";
+import { ToastContext } from "../hooks/toast";
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 

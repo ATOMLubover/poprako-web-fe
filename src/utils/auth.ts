@@ -1,4 +1,4 @@
-import { fetchCurrUser } from "@/features/login/api";
+import { fetchCurrUser } from "@/features/login";
 import { getAuthToken } from "./authStore";
 
 export const checkAuth = async () => {
