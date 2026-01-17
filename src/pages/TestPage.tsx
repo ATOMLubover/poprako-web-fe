@@ -3,6 +3,7 @@ import LoadingDots from "@/components/common/LodingDots";
 import { useAppStore } from "@/store/app";
 import { useEffect, useState } from "react";
 import { NatureSelect, type Option } from "@/components/common/NatureSelect";
+import { NatureSwitch } from "@/components/common/NatureSwitch";
 
 export default function TestPage() {
   const getCurrUser = useAppStore((state) => state.getCurrUser);
@@ -20,21 +21,6 @@ export default function TestPage() {
     fetchData();
   }, []);
 
-  const options: Option[] = [
-    {
-      id: "opt-1",
-      text: "选项1",
-    },
-    {
-      id: "opt-2",
-      text: "选项2",
-    },
-    {
-      id: "opt-3",
-      text: "选项3",
-    },
-  ];
-
   return (
     <div
       className={cn(
@@ -45,7 +31,7 @@ export default function TestPage() {
       {isLoading ? (
         <LoadingDots />
       ) : (
-        <NatureSelect hintText="请选择" options={options} />
+        <NatureSwitch trueText={"噢耶"} falseText="曼波" onChange={() => {}} />
       )}
     </div>
   );

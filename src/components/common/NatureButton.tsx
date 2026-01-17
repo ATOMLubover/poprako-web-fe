@@ -1,17 +1,15 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { type AsyncFunc } from "@/utils/types";
 import cn from "classnames";
 import LoadingDots from "./LodingDots";
 
 type Variant = "mist" | "rose" | "cloud";
 
 type Props = {
-  onClick: AsyncFunc<void>;
+  onClick: () => void | Promise<void>;
   children?: ReactNode;
   /** 颜色样式，可选 */
   variant?: Variant;
   isDisabled?: boolean;
-  /** 以 rem 为单位，默认 15 */
   /** 以 rem 为单位，默认 1 */
   fontSize?: number;
   /** 以 rem 为单位，默认 5 */
