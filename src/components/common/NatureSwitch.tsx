@@ -43,7 +43,7 @@ export function NatureSwitch({
       }}
       className={cn(
         "relative flex cursor-pointer items-center px-1 py-1 select-none",
-        "rounded-xl border transition-all duration-300 ease-in-out outline-none",
+        "rounded-md border transition-all duration-300 ease-in-out outline-none",
         "border-slate-200/60 bg-slate-50/50 shadow-sm",
         "hover:border-slate-300 hover:shadow-md",
         isDisabled
@@ -76,7 +76,7 @@ export function NatureSwitch({
       <div
         className={cn(
           "absolute top-1 bottom-1 left-1 w-[calc(50%-4px)]",
-          "rounded-lg border border-slate-400/80 bg-emerald-100/40",
+          "rounded-lg border-2 border-gray-300/80 bg-emerald-100/40",
           "transition-transform duration-300 ease-[cubic-bezier(0.34,1.1,0.64,1)]",
           currStatus ? "translate-x-full" : "translate-x-0",
         )}

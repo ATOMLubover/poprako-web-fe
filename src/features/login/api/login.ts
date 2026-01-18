@@ -12,18 +12,16 @@ export const loginUser = async (args: LoginArgs) => {
     invitation_code: args.invitationCode,
   };
 
-  const reply: RawLoginReply = await httpClient.post("/login", {
-    method: "POST",
-    body: JSON.stringify(rawArgs),
-  });
+  const reply: RawLoginReply = await httpClient.post(
+    "/login",
+    JSON.stringify(rawArgs),
+  );
 
   return reply.token;
 };
 
 export const fetchCurrUser = async () => {
-  const userInfo: RawUserInfo = await httpClient.get("/users/me", {
-    method: "GET",
-  });
+  const userInfo: RawUserInfo = await httpClient.get("/users/me");
 
   return {
     id: userInfo.id,

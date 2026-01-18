@@ -5,7 +5,7 @@ import type { RawUserInfo } from "@/types/api-raw/user";
 import { userInfoFromRaw } from "@/types/utils/user";
 
 export const fetchUsers = async (opt: FilterOpt) => {
-  type QueryParams = {
+  type QueryArgs = {
     nn?: string;
     qq?: string;
     ia?: boolean;
@@ -19,7 +19,7 @@ export const fetchUsers = async (opt: FilterOpt) => {
     limit: number;
   };
 
-  const params: QueryParams = {
+  const Args: QueryArgs = {
     offset: opt.offset,
     limit: opt.limit,
 
@@ -35,8 +35,7 @@ export const fetchUsers = async (opt: FilterOpt) => {
   };
 
   const reply: RawUserInfo[] = await httpClient.get("/users", {
-    method: "GET",
-    params,
+    params: Args,
   });
 
   return reply.map(userInfoFromRaw) as UserInfo[];

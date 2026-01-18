@@ -56,6 +56,8 @@ export default function LoginCard() {
       // 先尝试登录获取 token
       const token = await loginUser(loginArgs);
 
+      console.debug("获取到 token：", token);
+
       // 保存 token 到本地存储和全局状态
       saveAuthToken(token);
       setToken(token);
@@ -71,7 +73,7 @@ export default function LoginCard() {
       // 跳转到 dashboard 页面
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      showToast("error", "登录失败，请检查网络或稍后重试", 3000);
+      showToast("error", `登录失败：${err}`, 3000);
 
       console.debug("[LoginCard] 登录失败，参数:", loginArgs, "错误:", err);
     } finally {

@@ -3,12 +3,7 @@ import cn from "classnames";
 
 export default function UserPanelPage() {
   return (
-    <div
-      className={cn(
-        "flex h-full w-full flex-col items-center justify-center",
-        "bg-transparent",
-      )}
-    >
+    <div className={cn("h-full w-full", "bg-transparent")}>
       <Outlet />
     </div>
   );

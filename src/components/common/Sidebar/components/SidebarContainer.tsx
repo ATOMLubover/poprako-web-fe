@@ -1,6 +1,5 @@
 import React from "react";
 import cn from "classnames";
-import SidebarItem from "./SidebarItem";
 
 type Props = {
   /** 所有的 nav items */
@@ -9,8 +8,6 @@ type Props = {
   header?: React.ReactNode;
   /** 底部部分 */
   footer?: React.ReactNode;
-  /** 主内容条目 */
-  items?: (typeof SidebarItem)[];
   /** 注入的样式类 */
   className?: string;
 };

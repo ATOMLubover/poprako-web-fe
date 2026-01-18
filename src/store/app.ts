@@ -12,6 +12,9 @@ export type AppState = {
 
   getCurrUser: () => UserInfo | null;
   getToken: () => string | null;
+
+  removeCurrUser: () => void;
+  removeToken: () => void;
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -23,4 +26,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   getCurrUser: () => get().currUser,
   getToken: () => get().token,
+
+  removeCurrUser: () => set({ currUser: null }),
+  removeToken: () => set({ token: null }),
 }));

@@ -2,7 +2,6 @@ import cn from "classnames";
 import LoadingDots from "@/components/common/LodingDots";
 import { useAppStore } from "@/store/app";
 import { useEffect, useState } from "react";
-import { NatureSelect, type Option } from "@/components/common/NatureSelect";
 import { NatureSwitch } from "@/components/common/NatureSwitch";
 
 export default function TestPage() {

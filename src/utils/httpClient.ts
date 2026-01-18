@@ -10,9 +10,9 @@ const config: AxiosRequestConfig = {
   },
 };
 
-const SERVICE = axios.create(config);
+const CLIENT = axios.create(config);
 
-SERVICE.interceptors.request.use(
+CLIENT.interceptors.request.use(
   (config) => {
     // 添加 auth token 到请求头
     const token = getAuthToken();
@@ -29,7 +29,7 @@ SERVICE.interceptors.request.use(
 );
 
 // 响应拦截器
-SERVICE.interceptors.response.use(
+CLIENT.interceptors.response.use(
   (response: AxiosResponse) => {
     /**
      * 统一后端返回的格式如下：
@@ -38,17 +38,38 @@ SERVICE.interceptors.response.use(
      *      Msg  string `json:"msg,omitempty"`
      *      Data *T     `json:"data,omitempty"`
      * }
+     *
+     * 解包：优先返回 `data.data`（后端真正的 payload），如果不存在则退回到 `data`。
      */
-    return response.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const respData = response.data as any;
+
+    if (
+      respData &&
+      typeof respData === "object" &&
+      Object.prototype.hasOwnProperty.call(respData, "data")
+    ) {
+      return respData.data;
+    }
+
+    return respData;
   },
   (error) => {
+    console.debug("HTTP error: ", error);
+
     // 统一处理错误
     if (error.response?.status === 401) {
       console.error("登录失效");
+
+      // 如果是 401，则直接跳转 /login 页面
+      import("@/router").then(({ router }) => {
+        router.navigate("/login", { replace: true });
+      });
     }
 
-    return Promise.reject(error);
+    // 后端应该返回 msg 字段和 code 字段
+    return Promise.reject(error.response?.data.msg);
   },
 );
 
-export default SERVICE;
+export default CLIENT;
