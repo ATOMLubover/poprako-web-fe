@@ -11,3 +11,21 @@ export type FilterOpt = {
   offset: number;
   limit: number;
 };
+
+export const isFilterOptDefault = (opt: FilterOpt) => {
+  if (
+    opt.nickname ||
+    opt.qq ||
+    opt.isAdmin ||
+    opt.isTranslator ||
+    opt.isProofreader ||
+    opt.isTypesetter ||
+    opt.isRedrawer ||
+    opt.isReviewer ||
+    opt.isUploader
+  ) {
+    return false;
+  }
+
+  return true;
+};

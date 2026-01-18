@@ -1,122 +1,83 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FilterOpt } from "../types/userList";
 import IconInputRow from "@/components/common/IconInputRow";
-import { ChevronLeft, ChevronRight, MessageCircle, Search } from "lucide-react";
+import { MessageCircle, Search } from "lucide-react";
 import NatureButton from "@/components/common/NatureButton";
 import { useToast } from "@/components/common/NotificationToast";
 import { fetchUsers } from "../api/user";
 import type { UserInfo } from "@/types/user";
 import LoadingDots from "@/components/common/LodingDots";
 import UserCard from "./UserCard";
-import cn from "classnames";
 
 export default function UserList() {
-  const [isLoading, setIsLoading] = useState(true);
-
-  // 用户列表数据
+  const [isLoading, setIsLoading] = useState(false);
   const [userList, setUserList] = useState<UserInfo[]>([]);
+  const [hasMore, setHasMore] = useState(true);
 
-  // 搜索用户的选项
-  // 将 offset 和 limit 视为分页参数的基准
+  // 使用 Ref 来实时追踪 offset，避免闭包问题和不必要的渲染
+  const offsetRef = useRef(0);
   const [filter, setFilter] = useState<FilterOpt>({
     offset: 0,
-    limit: 5,
+    limit: 20, // 默认给个基准值
   });
 
-  // 翻页用的响应式数据
-  const [disablePageUp, setDisablePageUp] = useState(true);
-  const [disablePageDown, setDisablePageDown] = useState(false);
-
-  // list 部分引用
   const containerRef = useRef<HTMLDivElement>(null);
+  const observerTarget = useRef<HTMLDivElement>(null);
 
-  // 显示错误
   const { showToast } = useToast();
 
-  // 计算当前物理布局能放下多少个完整卡片
-  const calcCapacity = useCallback(() => {
-    if (!containerRef.current) {
-      console.debug("[calcCapacity] containerRef.current not exist");
-      return;
-    }
+  // 计算容量：返回建议的 limit（不直接触发网络请求）
+  const calcCapacity = useCallback((): number | undefined => {
+    if (!containerRef.current) return undefined;
 
     const { clientWidth, clientHeight } = containerRef.current;
 
-    const cardW = 200;
-    const cardH = 112;
-    const gap = 4; // gap-1
+    const cardW = 280;
+    const cardH = 160;
 
-    // 计算列数和行数，并使用 Math.floor 确保只统计完整的卡片
+    const gap = 10;
+
     const cols = Math.floor((clientWidth + gap) / (cardW + gap));
     const rows = Math.floor((clientHeight + gap) / (cardH + gap));
 
-    const newLimit = Math.max(cols * rows, 1);
+    const newLimit = Math.max(cols * rows * 2, 10);
 
-    console.debug("[calcCapacity]", {
-      clientWidth,
-      clientHeight,
-      cardW,
-      cardH,
-      gap,
-      cols,
-      rows,
-      newLimit,
-    });
+    console.debug(
+      `[Calc Capacity] container: ${clientWidth}x${clientHeight}, cols: ${cols}, rows: ${rows}, limit: ${newLimit}`,
+    );
 
-    setFilter((prev) => ({
-      ...prev,
-      limit: newLimit,
-    }));
+    return newLimit;
   }, []);
 
-  // 使用 ResizeObserver 监听容器变化
-  useEffect(() => {
-    calcCapacity();
-
-    const observer = new ResizeObserver(() => {
-      calcCapacity();
-    });
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [calcCapacity]);
-
-  const doSearch = useCallback(
-    async (currentFilter: FilterOpt) => {
-      // 只有 limit 有效时才请求
-      if (currentFilter.limit <= 0) {
-        return;
-      }
-
+  // 统一加载函数
+  const loadUsers = useCallback(
+    async (currentFilter: FilterOpt, append: boolean) => {
       setIsLoading(true);
-
-      const tryOpt = { ...currentFilter, limit: currentFilter.limit + 1 };
-
       try {
-        // 调用后端 API 获取用户列表
-        const resList = await fetchUsers(tryOpt);
+        const resList = await fetchUsers(currentFilter);
         if (resList.length === 0) {
-          // 当用户数量不足时，不进行替换
-          showToast("info", "没有更多成员信息了", 2000);
+          // 如果是首次请求（offset 为 0）或非追加模式，应该替换为空列表
+          if (!append || currentFilter.offset === 0) {
+            setUserList([]);
+          }
 
-          setDisablePageDown(true);
+          // 没有更多数据了
+          setHasMore(false);
 
-          return;
+          // 保持 offset 不变（仍为当前请求的 offset）
+          offsetRef.current = currentFilter.offset;
+        } else {
+          setUserList((prev) => (append ? [...prev, ...resList] : resList));
+
+          // 如果返回数量达到 limit，说明可能还有更多
+          setHasMore(resList.length >= currentFilter.limit);
+
+          // 更新记录当前的 offset 偏移量
+          offsetRef.current = currentFilter.offset + resList.length;
         }
-
-        // 如果有不同的用户列表，进行替换
-        setUserList(resList.slice(0, currentFilter.limit));
-
-        // 尝试确定是否可以翻页
-        setDisablePageDown(resList.length < currentFilter.limit);
-        setDisablePageUp(currentFilter.offset <= 0);
       } catch (error) {
-        console.error("Failed to fetch user list:", error);
-
-        showToast("error", "获取成员信息失败，请稍后再试。", 3000);
+        console.log("Load Users Error:", error);
+        showToast("error", "获取成员失败", 3000);
       } finally {
         setIsLoading(false);
       }
@@ -124,51 +85,51 @@ export default function UserList() {
     [showToast],
   );
 
+  // 初始化加载：当 limit 计算完成后执行一次
   useEffect(() => {
-    console.debug("[init doSearch]", {
-      filter,
-      "filter.limit": filter.limit,
-    });
+    // 先计算出容纳量，再用该 limit 发起首个请求，避免使用初始的基准值（20）
+    const newLimit = calcCapacity() ?? filter.limit;
 
-    doSearch(filter);
+    // 同步更新 filter 状态（不会阻塞下一行使用 newLimit）
+    setFilter((prev) => ({ ...prev, limit: newLimit }));
+
+    // 初始请求 offset 强制为 0，使用计算好的 limit
+    loadUsers({ ...filter, offset: 0, limit: newLimit }, false);
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [calcCapacity]); // 注意：这里只在挂载时根据计算出的 limit 加载第一页
 
-  // 交互处理
+  // 滚动加载监听
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // 关键防御：只有非加载中、有更多数据、且列表已有数据时才触发
+        if (
+          entries[0].isIntersecting &&
+          !isLoading &&
+          hasMore &&
+          userList.length > 0
+        ) {
+          console.debug("[Load More] triggering...", offsetRef.current);
+          loadUsers({ ...filter, offset: offsetRef.current }, true);
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    if (observerTarget.current) observer.observe(observerTarget.current);
+    return () => observer.disconnect();
+  }, [isLoading, hasMore, userList.length, filter, loadUsers]);
+
+  // 搜索处理
   const handleSearchClick = () => {
-    const newFilter = { ...filter, offset: 0 };
-
-    setFilter(newFilter);
-
-    doSearch(newFilter);
-  };
-
-  const handlePageDown = () => {
-    const newFilter = {
-      ...filter,
-      offset: filter.offset + filter.limit,
-    };
-
-    setFilter(newFilter);
-
-    doSearch(newFilter);
-  };
-
-  const handlePageUp = () => {
-    const newFilter = {
-      ...filter,
-      offset: Math.max(0, filter.offset - filter.limit),
-    };
-
-    setFilter(newFilter);
-
-    doSearch(newFilter);
+    offsetRef.current = 0;
+    setHasMore(true);
+    loadUsers({ ...filter, offset: 0 }, false);
   };
 
   const handleReset = () => {
-    // 保持当前的 limit，只重置查询条件
-    setFilter((prev) => ({
-      ...prev,
+    const resetFilter: FilterOpt = {
       nickname: undefined,
       qq: undefined,
       isAdmin: undefined,
@@ -178,124 +139,66 @@ export default function UserList() {
       isRedrawer: undefined,
       isReviewer: undefined,
       isUploader: undefined,
+      limit: filter.limit,
       offset: 0,
-    }));
+    };
+
+    setFilter(resetFilter);
+
+    offsetRef.current = 0;
+
+    setHasMore(true);
+
+    loadUsers(resetFilter, false);
   };
 
-  const handleNicknameChange = (newText: string) => {
-    setFilter((prev) => ({
-      ...prev,
-      nickname: newText,
-    }));
-  };
-
-  const handleQQChange = (newText: string) => {
-    setFilter((prev) => ({
-      ...prev,
-      qq: newText,
-    }));
-  };
-
-  // 首先，第一行是：input | 搜索按钮 | 清除按钮
-  // 其次，下面是用户列表的展示网格
-  // 最后，底层是 footer 部分的居中：上一页 | 页码 | 下一页
   return (
     <div className="flex h-full w-full flex-col px-3 py-2">
-      {/** 搜索栏 */}
-      <div className="mb-4 flex h-16 w-full flex-row items-center space-x-2">
-        {/** 昵称输入框 */}
+      {/* 搜索栏 */}
+      <div className="mb-2 flex h-12 w-full flex-row items-center space-x-2 px-14">
         <IconInputRow
           icon={<Search />}
           className="flex-1"
           placeholder="输入昵称模糊搜索"
-          onChange={handleNicknameChange}
+          value={filter.nickname ?? ""}
+          onChange={(val) => setFilter((p) => ({ ...p, nickname: val }))}
         />
-        {/** 昵称输入框 */}
         <IconInputRow
           icon={<MessageCircle />}
           className="flex-1"
           placeholder="输入完整 QQ 号搜索"
-          onChange={handleQQChange}
+          value={filter.qq ?? ""}
+          onChange={(val) => setFilter((p) => ({ ...p, qq: val }))}
         />
-
-        {/** 搜索按钮和撤销按钮 */}
-        <NatureButton
-          onClick={handleSearchClick}
-          fontSize={0.8}
-          className="max-w-15 flex-1"
-        >
-          搜索
-        </NatureButton>
-        <NatureButton
-          variant="rose"
-          onClick={handleReset}
-          fontSize={0.8}
-          className="max-w-15 flex-1"
-        >
+        <NatureButton onClick={handleSearchClick}>搜索</NatureButton>
+        <NatureButton variant="rose" onClick={handleReset}>
           清除
         </NatureButton>
       </div>
 
-      {/** 用户列表 */}
+      {/* 列表区 */}
       <div
         ref={containerRef}
-        className={cn(
-          "relative flex-1 overflow-hidden rounded-xl",
-          "border border-gray-200 bg-white p-4 shadow-sm",
-        )}
+        className="flex-1 overflow-y-auto bg-transparent py-2"
       >
-        {isLoading ? (
-          <div className="flex h-full w-full items-center justify-center">
+        <div className="grid grid-cols-[repeat(auto-fill,250px)] justify-center gap-4">
+          {userList.map((user) => (
+            <UserCard key={user.qq} user={user} />
+          ))}
+        </div>
+
+        {/* 哨兵节点 */}
+        <div ref={observerTarget} className="flex justify-center py-4">
+          {isLoading ? (
             <LoadingDots />
-          </div>
-        ) : userList.length > 0 ? (
-          <div
-            className={cn(
-              "grid grid-cols-[repeat(auto-fill,minmax(256px,1fr))]",
-              "items-start justify-items-center gap-1",
-            )}
-            style={{
-              overflow: "hidden",
-            }}
-          >
-            {userList.map((user, idx) => (
-              <UserCard key={idx} user={user} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-lg text-gray-400">
-            未找到相关成员
-          </div>
-        )}
-      </div>
-
-      {/* 底部翻页：流式翻页 */}
-      <div className="mt-4 flex items-center justify-center gap-8">
-        <NatureButton
-          variant="cloud"
-          onClick={handlePageUp}
-          isDisabled={disablePageUp || isLoading}
-          className="group flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-emerald-600 disabled:opacity-30 disabled:hover:text-gray-500"
-        >
-          <ChevronLeft
-            size={18}
-            className="transition-transform group-hover:-translate-x-0.5"
-          />
-        </NatureButton>
-
-        <div className="h-4 w-px bg-gray-200" />
-
-        <NatureButton
-          variant="cloud"
-          onClick={handlePageDown}
-          isDisabled={disablePageDown || isLoading}
-          className="group flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-emerald-600 disabled:opacity-30 disabled:hover:text-gray-500"
-        >
-          <ChevronRight
-            size={18}
-            className="transition-transform group-hover:translate-x-0.5"
-          />
-        </NatureButton>
+          ) : !hasMore && userList.length > 0 ? (
+            <span className="text-xs text-gray-400">没有更多了 O^O</span>
+          ) : (
+            <span className="text-xs text-gray-400">
+              没有符合条件的成员 TvT
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

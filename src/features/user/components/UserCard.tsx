@@ -19,9 +19,10 @@ export default function UserCard({ user, onClick }: Props) {
     <div
       className={cn(
         "group relative flex h-28 w-50 flex-col justify-between overflow-hidden rounded-lg",
-        "border-2 border-gray-200 bg-white px-4 py-3",
-        "cursor-pointer transition-colors duration-200",
-        "hover:border-gray-400/50 hover:brightness-99",
+        "box-border border-2 border-gray-200 bg-white px-4 py-3",
+        "cursor-pointer",
+        "hover:-translate-y-0.5 hover:border-gray-400/50 hover:shadow-md",
+        "transition-duration-400 transition-all",
         "active:bg-gray-100",
       )}
       onClick={onClick}

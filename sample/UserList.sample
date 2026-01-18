@@ -1,307 +1,160 @@
-import React, { useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
-import { MessageCircle, Search, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import cn from "classnames";
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { List, Card, Button, Space, Typography, Spin, Empty } from 'antd';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// ==========================================
-// Types & Mocks (为了让代码独立运行而模拟的部分)
-// ==========================================
+const { Title, Text } = Typography;
 
-interface UserInfo {
-  qq: string;
-  nickname: string;
-  avatar?: string;
-}
-
-interface FilterOpt {
-  nickname?: string;
-  qq?: string;
-  offset: number;
-  limit: number;
-}
-
-// 模拟 API
-const mockFetchUsers = async (filter: FilterOpt): Promise<UserInfo[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const users: UserInfo[] = Array.from({ length: filter.limit }).map((_, i) => ({
-        qq: `${filter.offset + i + 10000}`,
-        nickname: `用户 ${filter.offset + i + 1}`,
-      }));
-      resolve(users);
-    }, 600);
-  });
-};
-
-// 模拟组件: IconInputRow
-const IconInputRow = ({ icon, className, placeholder, onChange }: any) => (
-  <div className={cn("flex items-center border rounded-md px-2 py-1.5 bg-white shadow-sm", className)}>
-    <div className="text-gray-400 mr-2">{icon}</div>
-    <input 
-      className="outline-none text-sm w-full"
-      placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  </div>
-);
-
-// 模拟组件: NatureButton
-const NatureButton = ({ children, onClick, variant = "primary", className }: any) => {
-  const bg = variant === "rose" ? "bg-rose-100 text-rose-600 hover:bg-rose-200" : "bg-blue-100 text-blue-600 hover:bg-blue-200";
-  return (
-    <button 
-      onClick={onClick}
-      className={cn("px-4 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap", bg, className)}
-    >
-      {children}
-    </button>
-  );
-};
-
-// 模拟组件: UserCard (严格按照 256px x 104px 设计)
-const UserCard = ({ user }: { user: UserInfo }) => (
-  <div className="w-64 h-26 bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow flex items-center space-x-3">
-    <div className="w-12 h-12 bg-gray-200 rounded-full flex-shrink-0" />
-    <div className="flex-1 min-w-0">
-      <p className="text-sm font-bold text-gray-800 truncate">{user.nickname}</p>
-      <p className="text-xs text-gray-500 truncate">QQ: {user.qq}</p>
-    </div>
-  </div>
-);
-
-// 模拟组件: PageFooter
-const PageFooter = ({ onPageDown, onPageUp, disabeldPageUp, disabeldPageDown }: any) => (
-  <div className="h-12 flex items-center justify-center space-x-4 border-t bg-gray-50 mt-2">
-    <button disabled={disabeldPageUp} onClick={onPageUp} className="p-1 disabled:opacity-30 hover:bg-gray-200 rounded">
-      <ChevronLeft size={20} />
-    </button>
-    <span className="text-xs text-gray-500">翻页控制</span>
-    <button disabled={disabeldPageDown} onClick={onPageDown} className="p-1 disabled:opacity-30 hover:bg-gray-200 rounded">
-      <ChevronRight size={20} />
-    </button>
-  </div>
-);
-
-// ==========================================
-// 核心逻辑: UserList
-// ==========================================
-
-const CARD_WIDTH = 256; // w-64
-const CARD_HEIGHT = 104; // h-26 (Tailwind default theme h-26 is usually 6.5rem = 104px)
-const GAP = 16; // gap-4
-
-export default function UserList() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [userList, setUserList] = useState<UserInfo[]>([]);
-  
-  // 核心状态：容器的尺寸
+const App = () => {
+  const containerRef = useRef(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  
-  // 核心引用：用于 ResizeObserver
-  const gridWrapperRef = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
 
-  const [filter, setFilter] = useState<FilterOpt>({
-    offset: 0,
-    limit: 0, // 初始 limit 为 0，阻止无效请求
-  });
+  // 1. 定义卡片的预估/最小尺寸
+  const minCardWidth = 240;
+  const minCardHeight = 160;
+  const gutter = 16;
 
-  const [disablePageUp, setDisbalePageUp] = useState(true);
-  const [disablePageDown, setDisbalePageDown] = useState(false);
+  // 2. 核心计算：基于容器高度和宽度，动态计算每页应该显示多少个
+  const { columns, rows, pageSize } = useMemo(() => {
+    if (containerSize.width === 0 || containerSize.height === 0) {
+      return { columns: 3, rows: 2, pageSize: 6 };
+    }
+    // 计算列数：(容器宽 + 间距) / (最小卡片宽 + 间距)
+    const c = Math.floor((containerSize.width + gutter) / (minCardWidth + gutter)) || 1;
+    // 计算行数：(容器高 + 间距) / (最小卡片高 + 间距)
+    const r = Math.floor((containerSize.height + gutter) / (minCardHeight + gutter)) || 1;
+    return { columns: c, rows: r, pageSize: c * r };
+  }, [containerSize]);
 
-  // 1. 监听容器尺寸变化 (ResizeObserver)
-  // 这是最关键的一步，确保我们在 DOM 渲染且 Flex 布局稳定后拿到真实尺寸
-  useLayoutEffect(() => {
-    const el = gridWrapperRef.current;
-    if (!el) return;
-
+  // 3. 监听容器尺寸变化
+  useEffect(() => {
     const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        // 使用 contentRect 获取不包含 padding/border 的内容区域尺寸
+      for (let entry of entries) {
         const { width, height } = entry.contentRect;
-        // 添加防抖或直接更新（此处直接更新，因为 ResizeObserver 自身是在 paint 之前的微任务中触发）
         setContainerSize({ width, height });
       }
     });
 
-    observer.observe(el);
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
     return () => observer.disconnect();
   }, []);
 
-  // 2. 根据尺寸计算 Limit
-  // 只有当尺寸发生变化时，才重新计算 limit
-  useEffect(() => {
-    const { width, height } = containerSize;
-    if (width === 0 || height === 0) return;
+  // 4. 获取数据：当 pageSize 或 currentPage 变化时触发
+  const fetchData = async (page, size) => {
+    setLoading(true);
+    // 模拟后端：总数不固定
+    const mockTotalInBackend = 100; 
+    const start = (page - 1) * size;
+    const end = Math.min(start + size, mockTotalInBackend);
+    
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-    // 计算逻辑：
-    // (col * w) + ((col - 1) * gap) <= width
-    // col * (w + gap) - gap <= width
-    // col <= (width + gap) / (w + gap)
-    const cols = Math.floor((width + GAP) / (CARD_WIDTH + GAP));
-    const rows = Math.floor((height + GAP) / (CARD_HEIGHT + GAP));
-
-    const finalCols = Math.max(1, cols);
-    const finalRows = Math.max(1, rows);
-    const newLimit = finalCols * finalRows;
-
-    console.log(`[Calc] W:${width} H:${height} => Cols:${finalCols} Rows:${finalRows} Limit:${newLimit}`);
-
-    // 如果 limit 变了，更新 filter 中的 limit
-    // 注意：这里我们只更新 limit，不重置 offset，除非你希望窗口缩放时重置回第一页
-    setFilter(prev => {
-        if (prev.limit === newLimit) return prev;
-        return { ...prev, limit: newLimit };
-    });
-
-  }, [containerSize]);
-
-  // 3. 执行搜索的逻辑
-  const doSearch = useCallback(async (currentFilter: FilterOpt) => {
-    // 只有 limit 有效时才请求
-    if (currentFilter.limit <= 0) return;
-
-    setIsLoading(true);
-    try {
-      // 模拟请求
-      const resList = await mockFetchUsers(currentFilter);
-      
-      setUserList(resList);
-      
-      // 更新翻页状态
-      setDisbalePageUp(currentFilter.offset <= 0);
-      // 简单判断：如果回来的数据少于 limit，说明到底了
-      setDisbalePageDown(resList.length < currentFilter.limit);
-
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
+    const result = [];
+    if (start < mockTotalInBackend) {
+      for (let i = start; i < end; i++) {
+        result.push({ 
+          id: i + 1, 
+          title: `Item ${i + 1}`, 
+          content: `这是第 ${i + 1} 个项目。当前 pageSize 为 ${size}。` 
+        });
+      }
     }
-  }, []);
 
-  // 4. 当 Filter 变化时（包括 limit 被计算出来，或 offset 改变），触发搜索
+    setData(result);
+    // 试探逻辑：满额则认为有下一页
+    setHasMore(result.length === size);
+    setLoading(false);
+  };
+
+  // 依赖项包含 pageSize，确保容器变大后自动补齐或重算
   useEffect(() => {
-    // 只有 limit > 0 才发起真正的请求
-    if (filter.limit > 0) {
-        doSearch(filter);
+    if (pageSize > 0) {
+      fetchData(currentPage, pageSize);
     }
-  }, [filter, doSearch]);
+  }, [currentPage, pageSize]);
 
-
-  // 交互处理
-  const handleSearchClick = () => {
-    setFilter(prev => ({ ...prev, offset: 0 })); // 重置回第一页触发搜索
-  };
-
-  const handleReset = () => {
-    // 保持当前的 limit，只重置查询条件
-    setFilter(prev => ({
-        ...prev,
-        nickname: undefined,
-        qq: undefined,
-        offset: 0
-    }));
-  };
-
-  const handlePageDown = () => {
-    setFilter(prev => ({ ...prev, offset: prev.offset + prev.limit }));
-  };
-
-  const handlePageUp = () => {
-    setFilter(prev => ({ ...prev, offset: Math.max(0, prev.offset - prev.limit) }));
-  };
+  const handleNext = () => hasMore && setCurrentPage(prev => prev + 1);
+  const handlePrev = () => currentPage > 1 && setCurrentPage(prev => prev - 1);
 
   return (
-    <div className="flex h-full w-full flex-col px-3 py-2 bg-gray-50/50">
-      {/* 搜索栏：高度固定或由内容撑开 */}
-      <div className={cn("mb-4 flex flex-shrink-0 h-16 w-full flex-row items-center space-x-2")}>
-        <IconInputRow
-          icon={<Search size={16} />}
-          className="flex-1"
-          placeholder="输入昵称模糊搜索"
-          onChange={(val: string) => setFilter(p => ({...p, nickname: val}))}
-        />
-        <IconInputRow
-          icon={<MessageCircle size={16} />}
-          className="flex-1"
-          placeholder="输入完整 QQ 号搜索"
-          onChange={(val: string) => setFilter(p => ({...p, qq: val}))}
-        />
-
-        <NatureButton onClick={handleSearchClick} className="w-20">
-          搜索
-        </NatureButton>
-        <NatureButton variant="rose" onClick={handleReset} className="w-20">
-          清除
-        </NatureButton>
+    <div className="h-screen w-screen bg-gray-100 p-6 flex flex-col overflow-hidden">
+      {/* 头部区域 - 固定高度 */}
+      <div className="flex justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+        <div>
+          <Title level={4} style={{ margin: 0 }}>全动态自适应翻页</Title>
+          <Text type="secondary" size="small">
+            自动探测：{columns}列 x {rows}行 (每页 {pageSize} 个)
+          </Text>
+        </div>
+        
+        <Space>
+          <Button 
+            icon={<ChevronLeft size={16} />} 
+            onClick={handlePrev} 
+            disabled={currentPage === 1 || loading}
+          >
+            上一页
+          </Button>
+          <div className="w-20 text-center font-bold text-blue-600">
+            {currentPage}
+          </div>
+          <Button 
+            onClick={handleNext} 
+            disabled={!hasMore || loading}
+            type="primary"
+          >
+            下一页 <ChevronRight size={16} />
+          </Button>
+        </Space>
       </div>
 
-      {/* 中间内容区域容器 
-          flex-1: 占据剩余垂直空间
-          min-h-0: 允许 Flex 子元素收缩（关键！否则内容多时会撑破容器而不是滚动）
-          relative: 既然我们要根据它的尺寸计算，最好保持结构简单
-      */}
-      <div className="flex flex-1 min-h-0 flex-col">
-        
-        {/* Grid Wrapper:
-            我们需要测量这个区域的确切大小。
-            注意：overflow-hidden 或 overflow-y-auto 取决于你想不想让它滚动。
-            如果目的是"分页不滚动"，则用 overflow-hidden。
-        */}
-        <div 
-          ref={gridWrapperRef} 
-          className="w-full flex-1 overflow-hidden relative"
-        >
-            {/* 这里的 Grid 定义必须与我们 JS 计算的逻辑（CARD_WIDTH + GAP）一致 */}
-            <div 
-                className={cn(
-                    "grid gap-4 justify-start content-start",
-                    // isLoading ? "opacity-50 pointer-events-none" : "opacity-100"
-                )}
-                style={{
-                    // 强制使用我们计算出的列宽，而不是 auto-fill，以确保 JS 计算与 CSS 渲染严格一致
-                    gridTemplateColumns: `repeat(auto-fill, ${CARD_WIDTH}px)`
-                }}
-            >
-                {isLoading && userList.length === 0 ? (
-                    // 首次加载时的 Loading 占位
-                    <div className="absolute inset-0 flex items-center justify-center text-gray-400">
-                        <Loader2 className="animate-spin mr-2" />
-                        正在计算布局并加载...
-                    </div>
-                ) : (
-                    userList.map((userInfo) => (
-                        <UserCard key={userInfo.qq} user={userInfo} />
-                    ))
-                )}
-            </div>
-            
-            {/* 覆盖式 Loading (保留列表时的加载状态) */}
-            {isLoading && userList.length > 0 && (
-                <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
-                    <LoadingDots />
-                </div>
-            )}
-        </div>
+      {/* 动态计算高度的容器区域 */}
+      <div 
+        ref={containerRef} 
+        className="flex-grow relative bg-white rounded-xl p-4 shadow-inner overflow-hidden border border-gray-200"
+      >
+        {loading && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 backdrop-blur-[2px]">
+            <Spin size="large" />
+          </div>
+        )}
 
-        {/* 底部页码：高度固定 */}
-        <div className="flex-shrink-0">
-            <PageFooter
-                onPageDown={handlePageDown}
-                onPageUp={handlePageUp}
-                disabeldPageUp={disablePageUp}
-                disabeldPageDown={disablePageDown}
-            />
-        </div>
+        {data.length > 0 ? (
+          <List
+            grid={{
+              gutter: [gutter, gutter],
+              column: columns, // 强制使用我们计算出来的列数
+            }}
+            dataSource={data}
+            renderItem={(item) => (
+              <List.Item style={{ marginBottom: 0 }}>
+                <Card 
+                  hoverable 
+                  style={{ height: minCardHeight }}
+                  className="flex flex-col border-gray-100 hover:border-blue-400"
+                  title={<span className="text-sm font-semibold">{item.title}</span>}
+                >
+                  <Text type="secondary" className="text-xs line-clamp-3">
+                    {item.content}
+                  </Text>
+                </Card>
+              </List.Item>
+            )}
+          />
+        ) : !loading && (
+          <div className="h-full flex items-center justify-center">
+            <Empty description="没有数据" />
+          </div>
+        )}
       </div>
     </div>
   );
-}
+};
 
-// 简单的 LoadingDots 组件
-const LoadingDots = () => (
-    <div className="flex space-x-1">
-        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
-        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-        <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-    </div>
-);
+export default App;
