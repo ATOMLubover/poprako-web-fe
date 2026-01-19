@@ -30,7 +30,7 @@ export const fetchInvitationCode = async (args: CreateInvitationArgs) => {
     assign_uploader: args.assignUploader,
   };
 
-  const reply: RawReply = await httpClient.post("/users/invite", rawArgs);
+  const reply: RawReply = await httpClient.post("/users/invitations", rawArgs);
 
   return {
     invitationCode: reply.invitation_code,
