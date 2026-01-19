@@ -1,24 +1,11 @@
 import GuardLayout from "@/layouts/GuardLayout";
 import RootLayout from "@/layouts/RootLayout";
 import ErrorPage from "@/pages/ErrorPage";
+import { guardLayoutLoader } from "@/pages/loader/GuardLayout.loader";
+import { userInvitorLoader } from "@/pages/loader/UserInvitor.loader";
+import { userListLoader } from "@/pages/loader/UserList.loader";
 import TestPage from "@/pages/TestPage";
-import { checkAuth } from "@/utils/auth";
 import { createBrowserRouter, redirect } from "react-router-dom";
-
-const guardLayoutLoader = async () => {
-  const auth = await checkAuth();
-  if (!auth) {
-    // 未登录，重定向到登录页面
-    console.debug("[GuardLayout] 未登录，重定向到登录页面");
-
-    return redirect("/login");
-  }
-
-  // 已登录，继续访问子路由
-  console.debug("[GuardLayout] 已登录，继续访问子路由");
-
-  return null;
-};
 
 export const router = createBrowserRouter([
   {
@@ -80,9 +67,19 @@ export const router = createBrowserRouter([
               {
                 id: "user-list",
                 path: "",
+                loader: userListLoader,
                 lazy: () =>
                   import("@/features/user").then((m) => ({
                     element: <m.UserList />,
+                  })),
+              },
+              {
+                id: "user-invitor",
+                path: "invitor",
+                loader: userInvitorLoader,
+                lazy: () =>
+                  import("@/features/user").then((m) => ({
+                    element: <m.UserInvitor />,
                   })),
               },
             ],

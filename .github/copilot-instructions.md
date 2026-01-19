@@ -1,6 +1,8 @@
 # Copilot / AI agent instructions — poprako-web-fe
 
-Keep guidance short and actionable. When making code changes, prefer minimal, focused edits and follow the existing project layout.
+必须每次 patch 后，都调用 functions.get_errors 以防止有遗漏的错误。
+
+必须每次 patch 之前，都检查 components/common 目录下的组件，确保没有重复的组件。
 
 ## Big picture
 

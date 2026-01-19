@@ -1,3 +1,4 @@
+import { fetchCurrUser } from "@/features/login";
 import { useAppStore } from "@/store/app";
 import type { UserInfo } from "@/types/user";
 
@@ -56,6 +57,8 @@ export const checkUserRoles = (user: UserInfo, roles: UserRole[]) => {
         break;
     }
   }
+
+  return true;
 };
 
 export const checkCurrUserRoles = (roles: UserRole[]) => {
@@ -93,4 +96,30 @@ export const getRoles = (user: UserInfo) => {
   }
 
   return roles;
+};
+
+export const getCurrUser = async () => {
+  console.debug("[getCurrUser] Invoked");
+
+  const { currUser } = useAppStore.getState();
+  if (currUser) {
+    return currUser;
+  }
+
+  console.debug("[getCurrUser] Current user not in store");
+
+  // 补偿：尝试登录一次
+  try {
+    const user = await fetchCurrUser();
+
+    console.debug("[getCurrUser] Fetched current user:", user);
+
+    useAppStore.getState().setCurrUser(user);
+
+    return user;
+  } catch {
+    console.debug("[getCurrUser] Failed to fetch current user");
+
+    return null;
+  }
 };

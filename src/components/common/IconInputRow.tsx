@@ -13,6 +13,8 @@ export type Props = {
   onChange?: (newValue: string) => void;
   /** 当为 true 时，作为密码输入框渲染，右侧显示可切换可见性的眼睛 */
   password?: boolean;
+  /** 当为 true 时，仅允许输入数字（非 password 模式） */
+  numeric?: boolean;
   /** 外部注入的样式类 */
   className?: string;
 };
@@ -24,10 +26,18 @@ export default function IconInputRow({
   onChange,
   password,
   className,
+  numeric,
 }: Props) {
   const [showPassword, setShowPassword] = useState(false);
 
   const inputType = password ? (showPassword ? "text" : "password") : "text";
+
+  if (password && numeric) {
+    // Warn developers at runtime if both modes are enabled; TypeScript won't enforce here.
+    console.error(
+      'IconInputRow: "password" and "numeric" cannot be true at the same time.',
+    );
+  }
 
   return (
     <div className={cn("group relative", className)}>
@@ -57,9 +67,19 @@ export default function IconInputRow({
           "focus:border-slate-300 focus:ring-0 focus:outline-none",
         )}
         type={inputType}
+        inputMode={numeric ? "numeric" : undefined}
+        pattern={numeric ? "\\d*" : undefined}
         placeholder={placeholder}
         value={value}
-        onChange={(e) => onChange?.(e.target.value)}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (numeric) {
+            const sanitized = v.replace(/\D+/g, "");
+            onChange?.(sanitized);
+            return;
+          }
+          onChange?.(v);
+        }}
       />
 
       {/* 右侧眼睛切换按钮 */}

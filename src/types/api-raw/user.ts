@@ -1,4 +1,3 @@
-
 export type RawUserInfo = {
   id: string;
   qq: string;

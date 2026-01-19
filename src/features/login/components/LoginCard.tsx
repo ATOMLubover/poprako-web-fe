@@ -128,7 +128,7 @@ export default function LoginCard() {
       {/** 登录按钮 */}
       <NatureButton
         onClick={handleLogin}
-        isDisabled={isLogining}
+        disabled={isLogining}
         fontSize={0.75}
         minWidth={10}
         className="my-2"

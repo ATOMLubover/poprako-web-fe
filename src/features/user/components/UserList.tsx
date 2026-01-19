@@ -8,6 +8,8 @@ import { fetchUsers } from "../api/user";
 import type { UserInfo } from "@/types/user";
 import LoadingDots from "@/components/common/LodingDots";
 import UserCard from "./UserCard";
+import { Navigate, useLoaderData, useNavigate } from "react-router-dom";
+import { checkUserRoles } from "@/utils/user";
 
 export default function UserList() {
   const [isLoading, setIsLoading] = useState(false);
@@ -32,8 +34,8 @@ export default function UserList() {
 
     const { clientWidth, clientHeight } = containerRef.current;
 
-    const cardW = 280;
-    const cardH = 160;
+    const cardW = 380;
+    const cardH = 100;
 
     const gap = 10;
 
@@ -152,6 +154,19 @@ export default function UserList() {
     loadUsers(resetFilter, false);
   };
 
+  const navigate = useNavigate();
+
+  const handleNavigeteToInvitor = () => {
+    console.debug("[Navigate] to /user-panel/invitor");
+
+    navigate("/user-panel/invitor");
+  };
+
+  const currUser: UserInfo | null = useLoaderData();
+  if (!currUser) {
+    return <Navigate to="/login" replace />;
+  }
+
   return (
     <div className="flex h-full w-full flex-col px-3 py-2">
       {/* 搜索栏 */}
@@ -165,6 +180,7 @@ export default function UserList() {
         />
         <IconInputRow
           icon={<MessageCircle />}
+          numeric
           className="flex-1"
           placeholder="输入完整 QQ 号搜索"
           value={filter.qq ?? ""}
@@ -174,6 +190,11 @@ export default function UserList() {
         <NatureButton variant="rose" onClick={handleReset}>
           清除
         </NatureButton>
+        {checkUserRoles(currUser, ["admin"]) && (
+          <NatureButton variant="cloud" onClick={handleNavigeteToInvitor}>
+            邀请
+          </NatureButton>
+        )}
       </div>
 
       {/* 列表区 */}
@@ -181,7 +202,7 @@ export default function UserList() {
         ref={containerRef}
         className="flex-1 overflow-y-auto bg-transparent py-2"
       >
-        <div className="grid grid-cols-[repeat(auto-fill,250px)] justify-center gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,400px)] justify-center gap-4">
           {userList.map((user) => (
             <UserCard key={user.qq} user={user} />
           ))}

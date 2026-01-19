@@ -18,7 +18,7 @@ export default function UserCard({ user, onClick }: Props) {
   return (
     <div
       className={cn(
-        "group relative flex h-28 w-50 flex-col justify-between overflow-hidden rounded-lg",
+        "group relative flex h-[80px] w-[380px] flex-col justify-between overflow-hidden rounded-lg",
         "box-border border-2 border-gray-200 bg-white px-4 py-3",
         "cursor-pointer",
         "hover:-translate-y-0.5 hover:border-gray-400/50 hover:shadow-md",

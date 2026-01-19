@@ -9,7 +9,7 @@ type Props = {
   children?: ReactNode;
   /** 颜色样式，可选 */
   variant?: Variant;
-  isDisabled?: boolean;
+  disabled?: boolean;
   /** 以 rem 为单位，默认 1 */
   fontSize?: number;
   /** 以 rem 为单位，默认 5 */
@@ -22,7 +22,7 @@ type Props = {
 export default function NatureButton({
   onClick,
   variant = "mist",
-  isDisabled = false,
+  disabled: isDisabled = false,
   children = null,
   fontSize = 1,
   minWidth = 5,
