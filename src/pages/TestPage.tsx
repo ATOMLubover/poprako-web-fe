@@ -1,11 +1,9 @@
 import cn from "classnames";
 import LoadingDots from "@/components/common/LodingDots";
-import { useAppStore } from "@/store/app";
 import { useEffect, useState } from "react";
 import { NatureSwitch } from "@/components/common/NatureSwitch";
 
 export default function TestPage() {
-  const getCurrUser = useAppStore((state) => state.getCurrUser);
   const [isLoading, setIsLoading] = useState(true);
 
   // 挂载时加载 漫画简略信息列表
