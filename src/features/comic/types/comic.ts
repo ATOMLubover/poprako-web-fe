@@ -9,17 +9,17 @@ export type ComicBrief = {
   title: string;
 
   // 以下均为时间戳，单位秒
-  translatingStartedAt?: number;
-  translatingCompletedAt?: number;
-  proofreadingStartedAt?: number;
-  proofreadingCompletedAt?: number;
-  typesettingStartedAt?: number;
-  typesettingCompletedAt?: number;
-  reviewingCompletedAt?: number;
-  uploadingCompletedAt?: number;
+  translatingStartedAt?: Date;
+  translatingCompletedAt?: Date;
+  proofreadingStartedAt?: Date;
+  proofreadingCompletedAt?: Date;
+  typesettingStartedAt?: Date;
+  typesettingCompletedAt?: Date;
+  reviewingCompletedAt?: Date;
+  uploadingCompletedAt?: Date;
 
-  createdAt: number;
-  updatedAt: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 };
 
 export type ComicInfo = {
@@ -36,19 +36,22 @@ export type ComicInfo = {
 
   author: string;
   title: string;
-  // TODO: 暂时不承接 comment 字段
+  // TODO: 暂时不承接 comment、description 字段
   // comment?: string;
-  description?: string;
+  // description?: string;
 
   // 以下均为时间戳，单位秒
-  translatingStartedAt?: number;
-  translatingCompletedAt?: number;
-  proofreadingStartedAt?: number;
-  proofreadingCompletedAt?: number;
-  typesettingStartedAt?: number;
-  typesettingCompletedAt?: number;
-  reviewingCompletedAt?: number;
-  uploadingCompletedAt?: number;
+  translatingStartedAt?: Date;
+  translatingCompletedAt?: Date;
+  proofreadingStartedAt?: Date;
+  proofreadingCompletedAt?: Date;
+  typesettingStartedAt?: Date;
+  typesettingCompletedAt?: Date;
+  reviewingCompletedAt?: Date;
+  uploadingCompletedAt?: Date;
+
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export type GetComicsOpt = {

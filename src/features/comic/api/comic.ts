@@ -1,9 +1,13 @@
-import type { ComicBrief, ComicInfo, GetComicsOpt } from "../types/comic";
+import type {
+  ComicBrief,
+  ComicInfo,
+  GetComicsOpt as FilterOpt,
+} from "../types/comic";
 
 export const fetchComicInfo = async (comicId: string) => {
   // FIXME
   await new Promise((resolve) => setTimeout(resolve, 1000));
-
+  // 返回符合类型定义的 mock：把秒级时间戳转为 Date，并补全必需字段
   return {
     id: comicId,
 
@@ -14,23 +18,30 @@ export const fetchComicInfo = async (comicId: string) => {
     creatorId: "creator_001",
     creatorNickname: "CreatorNick",
 
-    translatingStartedAt: 1622505600,
-    translatingCompletedAt: 1622592000,
-    proofreadingStartedAt: 1622678400,
-    proofreadingCompletedAt: 1622764800,
-    typesettingStartedAt: 1622851200,
-    typesettingCompletedAt: 1622937600,
-    reviewingCompletedAt: 1623024000,
-    uploadingCompletedAt: 1623110400,
+    pageCount: Math.floor(Math.random() * 40) + 1,
 
-    createdAt: 1622505600,
-    updatedAt: 1623110400,
+    author: "Mock Author",
+    title: "Mock Title",
+
+    translatingStartedAt: new Date(1622505600 * 1000),
+    translatingCompletedAt: new Date(1622592000 * 1000),
+    proofreadingStartedAt: new Date(1622678400 * 1000),
+    proofreadingCompletedAt: new Date(1622764800 * 1000),
+    typesettingStartedAt: new Date(1622851200 * 1000),
+    typesettingCompletedAt: new Date(1622937600 * 1000),
+    reviewingCompletedAt: new Date(1623024000 * 1000),
+    uploadingCompletedAt: new Date(1623110400 * 1000),
+
+    createdAt: new Date(1622505600 * 1000),
+    updatedAt: new Date(1623110400 * 1000),
   } as unknown as ComicInfo;
 };
 
-export const fetchComicBriefList = async (_opt: GetComicsOpt) => {
+export const fetchComicBriefList = async (_opt: FilterOpt) => {
   // FIXME
   await new Promise((resolve) => setTimeout(resolve, 1000));
+  // 引用参数以避免未使用警告
+  void _opt;
 
   const authors = [
     "手塚治虫",
@@ -80,44 +91,46 @@ export const fetchComicBriefList = async (_opt: GetComicsOpt) => {
     const worksetIndex = Math.floor(Math.random() * 10) + 1;
     const index = i + 1;
 
-    // Generate random timestamps within a reasonable range
-    const createdAt =
+    // 先使用秒为单位的数字进行计算，最后转换为 Date
+    const createdAtSec =
       baseTime + Math.floor(Math.random() * (365 * 24 * 3600 * 3)); // Random within 3 years
 
-    // Randomly decide if stages are present
-    const translatingStartedAt = Math.random() > 0.2 ? createdAt : undefined;
-    const translatingCompletedAt =
-      translatingStartedAt && Math.random() > 0.3
-        ? translatingStartedAt + Math.floor(Math.random() * 86400 * 7)
+    const translatingStartedAtSec =
+      Math.random() > 0.2 ? createdAtSec : undefined;
+    const translatingCompletedAtSec =
+      translatingStartedAtSec && Math.random() > 0.3
+        ? translatingStartedAtSec + Math.floor(Math.random() * 86400 * 7)
         : undefined;
-    const proofreadingStartedAt =
-      translatingCompletedAt || (Math.random() > 0.4 ? createdAt : undefined);
-    const proofreadingCompletedAt =
-      proofreadingStartedAt && Math.random() > 0.3
-        ? proofreadingStartedAt + Math.floor(Math.random() * 86400 * 5)
+    const proofreadingStartedAtSec =
+      translatingCompletedAtSec ||
+      (Math.random() > 0.4 ? createdAtSec : undefined);
+    const proofreadingCompletedAtSec =
+      proofreadingStartedAtSec && Math.random() > 0.3
+        ? proofreadingStartedAtSec + Math.floor(Math.random() * 86400 * 5)
         : undefined;
-    const typesettingStartedAt =
-      proofreadingCompletedAt || (Math.random() > 0.4 ? createdAt : undefined);
-    const typesettingCompletedAt =
-      typesettingStartedAt && Math.random() > 0.3
-        ? typesettingStartedAt + Math.floor(Math.random() * 86400 * 3)
+    const typesettingStartedAtSec =
+      proofreadingCompletedAtSec ||
+      (Math.random() > 0.4 ? createdAtSec : undefined);
+    const typesettingCompletedAtSec =
+      typesettingStartedAtSec && Math.random() > 0.3
+        ? typesettingStartedAtSec + Math.floor(Math.random() * 86400 * 3)
         : undefined;
-    const reviewingCompletedAt =
-      typesettingCompletedAt && Math.random() > 0.2
-        ? typesettingCompletedAt + Math.floor(Math.random() * 86400 * 2)
+    const reviewingCompletedAtSec =
+      typesettingCompletedAtSec && Math.random() > 0.2
+        ? typesettingCompletedAtSec + Math.floor(Math.random() * 86400 * 2)
         : undefined;
-    const uploadingCompletedAt =
-      reviewingCompletedAt && Math.random() > 0.1
-        ? reviewingCompletedAt + Math.floor(Math.random() * 86400 * 1)
+    const uploadingCompletedAtSec =
+      reviewingCompletedAtSec && Math.random() > 0.1
+        ? reviewingCompletedAtSec + Math.floor(Math.random() * 86400 * 1)
         : undefined;
 
-    const updatedAt =
-      uploadingCompletedAt ||
-      reviewingCompletedAt ||
-      typesettingCompletedAt ||
-      proofreadingCompletedAt ||
-      translatingCompletedAt ||
-      createdAt;
+    const updatedAtSec =
+      uploadingCompletedAtSec ||
+      reviewingCompletedAtSec ||
+      typesettingCompletedAtSec ||
+      proofreadingCompletedAtSec ||
+      translatingCompletedAtSec ||
+      createdAtSec;
 
     mockComics.push({
       id: `comic_${String(i + 1).padStart(3, "0")}`,
@@ -126,16 +139,32 @@ export const fetchComicBriefList = async (_opt: GetComicsOpt) => {
       index,
       author,
       title,
-      translatingStartedAt,
-      translatingCompletedAt,
-      proofreadingStartedAt,
-      proofreadingCompletedAt,
-      typesettingStartedAt,
-      typesettingCompletedAt,
-      reviewingCompletedAt,
-      uploadingCompletedAt,
-      createdAt,
-      updatedAt,
+      translatingStartedAt: translatingStartedAtSec
+        ? new Date(translatingStartedAtSec * 1000)
+        : undefined,
+      translatingCompletedAt: translatingCompletedAtSec
+        ? new Date(translatingCompletedAtSec * 1000)
+        : undefined,
+      proofreadingStartedAt: proofreadingStartedAtSec
+        ? new Date(proofreadingStartedAtSec * 1000)
+        : undefined,
+      proofreadingCompletedAt: proofreadingCompletedAtSec
+        ? new Date(proofreadingCompletedAtSec * 1000)
+        : undefined,
+      typesettingStartedAt: typesettingStartedAtSec
+        ? new Date(typesettingStartedAtSec * 1000)
+        : undefined,
+      typesettingCompletedAt: typesettingCompletedAtSec
+        ? new Date(typesettingCompletedAtSec * 1000)
+        : undefined,
+      reviewingCompletedAt: reviewingCompletedAtSec
+        ? new Date(reviewingCompletedAtSec * 1000)
+        : undefined,
+      uploadingCompletedAt: uploadingCompletedAtSec
+        ? new Date(uploadingCompletedAtSec * 1000)
+        : undefined,
+      createdAt: new Date(createdAtSec * 1000),
+      updatedAt: new Date(updatedAtSec * 1000),
     });
   }
 

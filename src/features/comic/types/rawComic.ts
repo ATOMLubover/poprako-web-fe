@@ -8,6 +8,8 @@ export type RawComicBrief = {
   author: string;
   title: string;
 
+  page_count: number;
+
   translating_started_at?: number;
   translating_completed_at?: number;
   proofreading_started_at?: number;
@@ -30,10 +32,11 @@ export type RawComicInfo = {
 
   author: string;
   title: string;
+  // description?: string;
   // comment?: string;
-  description?: string;
 
-  // 以下均为时间戳，单位秒
+  page_count: number;
+
   translating_started_at?: number;
   translating_completed_at?: number;
   proofreading_started_at?: number;

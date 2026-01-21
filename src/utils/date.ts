@@ -5,3 +5,18 @@ export const formatDate = (date: Date): string => {
 
   return `${year}-${month}-${day}`;
 };
+
+export const toDate = (v?: number | string | null) => {
+  if (v == null || v === "") {
+    return undefined;
+  }
+
+  const n = typeof v === "string" ? Number(v) : v;
+
+  if (Number.isNaN(n)) {
+    return undefined;
+  }
+
+  // Backend timestamps are Unix seconds — convert to milliseconds
+  return new Date(n * 1000);
+};

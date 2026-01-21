@@ -57,6 +57,16 @@ export const router = createBrowserRouter([
               import("@/pages/ComicPanelPage").then((m) => ({
                 element: <m.default />,
               })),
+            children: [
+              {
+                id: "comic-list",
+                path: "",
+                lazy: () =>
+                  import("@/features/comic").then((m) => ({
+                    element: <m.ComicList />,
+                  })),
+              },
+            ],
           },
           {
             path: "user-panel",

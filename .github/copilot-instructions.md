@@ -10,6 +10,8 @@
 
 不允许有任何形式上的删除用户的已有注释。
 
+对于针对 tailwind 的警告，不允许进行任何改正。
+
 ## Big picture
 
 - Single-page React + TypeScript app using Vite. Entry is `src/main.tsx` which registers routes with `react-router-dom`.
