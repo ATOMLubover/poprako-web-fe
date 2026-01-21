@@ -22,7 +22,7 @@ type Props = {
   minWidth?: number;
 };
 
-const StatusPoint = ({ isChecked }: { isChecked: boolean }) => {
+function StatusPoint({ isChecked }: { isChecked: boolean }) {
   return (
     <span
       className={cn(
@@ -34,9 +34,9 @@ const StatusPoint = ({ isChecked }: { isChecked: boolean }) => {
       )}
     />
   );
-};
+}
 
-export const SwitchButton = ({
+export default function NatureSwitchButton({
   children,
   checked: controlledChecked,
   defaultChecked = false,
@@ -45,7 +45,7 @@ export const SwitchButton = ({
   disabled = false,
   className,
   minWidth = 5,
-}: Props) => {
+}: Props) {
   const [internalChecked, setInternalChecked] = useState(defaultChecked);
   const isChecked =
     controlledChecked !== undefined ? controlledChecked : internalChecked;
@@ -63,7 +63,7 @@ export const SwitchButton = ({
   const baseClasses =
     "relative inline-flex items-center justify-center gap-2.5";
   const layoutClasses =
-    "rounded-xl px-4 py-1 text-sm font-semibold tracking-wide";
+    "rounded-md px-4 py-1 text-sm font-semibold tracking-wide";
   const transitionClasses =
     "outline-none transition-all duration-300 ease-in-out";
   const interactionClasses = !disabled
@@ -112,4 +112,4 @@ export const SwitchButton = ({
       <span className="select-none">{children}</span>
     </button>
   );
-};
+}

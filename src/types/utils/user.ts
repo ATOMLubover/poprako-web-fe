@@ -16,6 +16,7 @@ export const userInfoFromRaw = (raw: RawUserInfo) => {
     // Backend timestamps are Unix seconds — convert to milliseconds
     return new Date(n * 1000);
   };
+
   return {
     id: raw.id,
     qq: raw.qq,
@@ -28,6 +29,8 @@ export const userInfoFromRaw = (raw: RawUserInfo) => {
     assignedRedrawerAt: toDate(raw.assigned_redrawer_at),
     assignedReviewerAt: toDate(raw.assigned_reviewer_at),
     assignedUploaderAt: toDate(raw.assigned_uploader_at),
+
+    lastAssignedAt: toDate(raw.last_assigned_at),
 
     createdAt: toDate(raw.created_at),
     updatedAt: toDate(raw.updated_at),

@@ -2,7 +2,7 @@ import IconInputRow from "@/components/common/IconInputRow";
 import NatureButton from "@/components/common/NatureButton";
 import NatureTag from "@/components/common/NatureTag";
 import cn from "classnames";
-import { SwitchButton } from "@/components/common/NatureSwitchButton";
+import NatureSwitchButton from "@/components/common/NatureSwitchButton";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -182,59 +182,59 @@ export default function UserInvitor() {
 
             {/** 六种可分的职位，分为三行两列 */}
             <div className={cn("grid w-full grid-cols-2 gap-x-4 gap-y-2")}>
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignTranslator}
                 onChange={(v) => setAssignTranslator(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 翻译
-              </SwitchButton>
+              </NatureSwitchButton>
 
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignProofreader}
                 onChange={(v) => setAssignProofreader(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 校对
-              </SwitchButton>
+              </NatureSwitchButton>
 
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignTypesetter}
                 onChange={(v) => setAssignTypesetter(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 嵌字
-              </SwitchButton>
+              </NatureSwitchButton>
 
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignRedrawer}
                 onChange={(v) => setAssignRedrawer(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 美工
-              </SwitchButton>
+              </NatureSwitchButton>
 
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignReviewer}
                 onChange={(v) => setAssignReviewer(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 监修
-              </SwitchButton>
+              </NatureSwitchButton>
 
-              <SwitchButton
+              <NatureSwitchButton
                 checked={!!inviteArgs.assignUploader}
                 onChange={(v) => setAssignUploader(v)}
                 variant="cloud"
                 minWidth={6}
               >
                 上传
-              </SwitchButton>
+              </NatureSwitchButton>
             </div>
 
             {/** 邀请码生成成功后，将会予以显示 */}

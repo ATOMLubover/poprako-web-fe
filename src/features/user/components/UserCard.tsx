@@ -18,7 +18,7 @@ export default function UserCard({ user, onClick }: Props) {
   return (
     <div
       className={cn(
-        "group relative flex h-[80px] w-[380px] flex-col justify-between overflow-hidden rounded-lg",
+        "group relative flex h-[80px] w-[320px] flex-col justify-between overflow-hidden rounded-lg",
         "box-border border-2 border-gray-200 bg-white px-4 py-3",
         "cursor-pointer",
         "hover:-translate-y-0.5 hover:border-gray-400/50 hover:shadow-md",
@@ -32,17 +32,23 @@ export default function UserCard({ user, onClick }: Props) {
         <h3 className="truncate text-[15px] font-bold text-gray-900">
           {user.nickname || "未知用户"}
         </h3>
-        <span className="shrink-0 font-mono text-[10px] text-gray-400">
-          {formatDate(user.createdAt)}
+        <span className="shrink-0 text-[10px] font-medium text-gray-400">
+          {user.lastAssignedAt
+            ? "上次接活：" + formatDate(user.lastAssignedAt)
+            : "未参与过接活"}
         </span>
       </div>
 
       {/* 底部：角色列表 */}
       <div className="mt-auto flex flex-wrap gap-1.5">
         {roles.length > 0 ? (
-          roles.map((role, idx) => (
-            <RoleTag key={`${role}-${idx}`} role={role} />
-          ))
+          roles.map((role, idx) => {
+            if (role === "admin") {
+              return null;
+            }
+
+            return <RoleTag key={`${role}-${idx}`} role={role} />;
+          })
         ) : (
           <span className="text-[11px] text-gray-400">暂无分工</span>
         )}

@@ -11,6 +11,9 @@ export type RawUserInfo = {
   assigned_reviewer_at?: string;
   assigned_uploader_at?: string;
 
+  last_assigned_at?: number;
+
   created_at: string;
   updated_at: string;
 };
+

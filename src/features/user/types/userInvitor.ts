@@ -24,3 +24,9 @@ export type CreateInvitationArgs = {
 export type CreateInvitationReply = {
   invitationCode: string;
 };
+
+export type PatchUserArgs = {
+  id: string;
+  nickname?: string;
+  qq?: string;
+};

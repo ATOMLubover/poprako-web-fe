@@ -12,6 +12,9 @@ export type UserInfo = {
   assignedReviewerAt?: Date;
   assignedUploaderAt?: Date;
 
+  lastAssignedAt?: Date;
+
   createdAt: Date;
   updatedAt: Date;
 };
+

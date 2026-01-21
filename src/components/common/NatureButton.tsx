@@ -66,7 +66,7 @@ export default function NatureButton({
       disabled={isDisabled || isLoading}
       className={cn(
         "relative inline-flex items-center justify-center",
-        "rounded-lg px-3 py-1 font-medium",
+        "rounded-md px-3 py-1 font-medium",
         "cursor-pointer border transition-all duration-300 ease-in-out outline-none",
 
         variant === "mist" && "theme-mist",

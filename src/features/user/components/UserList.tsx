@@ -10,6 +10,8 @@ import LoadingDots from "@/components/common/LodingDots";
 import UserCard from "./UserCard";
 import { Navigate, useLoaderData, useNavigate } from "react-router-dom";
 import { checkUserRoles } from "@/utils/user";
+import cn from "classnames";
+import NatureSwitchButton from "@/components/common/NatureSwitchButton";
 
 export default function UserList() {
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +36,7 @@ export default function UserList() {
 
     const { clientWidth, clientHeight } = containerRef.current;
 
-    const cardW = 380;
+    const cardW = 320;
     const cardH = 100;
 
     const gap = 10;
@@ -154,6 +156,31 @@ export default function UserList() {
     loadUsers(resetFilter, false);
   };
 
+  // 职位切换处理器（只修改 filter，不触发即时搜索）
+  const handleToggleTranslator = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isTranslator: checked ? true : undefined }));
+  };
+
+  const handleToggleProofreader = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isProofreader: checked ? true : undefined }));
+  };
+
+  const handleToggleTypesetter = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isTypesetter: checked ? true : undefined }));
+  };
+
+  const handleToggleRedrawer = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isRedrawer: checked ? true : undefined }));
+  };
+
+  const handleToggleReviewer = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isReviewer: checked ? true : undefined }));
+  };
+
+  const handleToggleUploader = (checked: boolean) => {
+    setFilter((p) => ({ ...p, isUploader: checked ? true : undefined }));
+  };
+
   const navigate = useNavigate();
 
   const handleNavigeteToInvitor = () => {
@@ -167,44 +194,121 @@ export default function UserList() {
     return <Navigate to="/login" replace />;
   }
 
+  const handleUserCardClick = (userId: string) => {
+    navigate(`/user-panel/editor/${userId}`);
+  };
+
   return (
     <div className="flex h-full w-full flex-col px-3 py-2">
-      {/* 搜索栏 */}
-      <div className="mb-2 flex h-12 w-full flex-row items-center space-x-2 px-14">
-        <IconInputRow
-          icon={<Search />}
-          className="flex-1"
-          placeholder="输入昵称模糊搜索"
-          value={filter.nickname ?? ""}
-          onChange={(val) => setFilter((p) => ({ ...p, nickname: val }))}
-        />
-        <IconInputRow
-          icon={<MessageCircle />}
-          numeric
-          className="flex-1"
-          placeholder="输入完整 QQ 号搜索"
-          value={filter.qq ?? ""}
-          onChange={(val) => setFilter((p) => ({ ...p, qq: val }))}
-        />
-        <NatureButton onClick={handleSearchClick}>搜索</NatureButton>
-        <NatureButton variant="rose" onClick={handleReset}>
-          清除
-        </NatureButton>
-        {checkUserRoles(currUser, ["admin"]) && (
-          <NatureButton variant="cloud" onClick={handleNavigeteToInvitor}>
-            邀请
+      {/** 筛选栏区域，整合搜索栏和职位筛选 */}
+      <div className="flex flex-col rounded-lg bg-white">
+        {/* 搜索栏 */}
+        <div className="flex h-12 w-full flex-row items-center space-x-2 px-14">
+          <IconInputRow
+            icon={<Search />}
+            className="flex-1"
+            placeholder="输入昵称模糊搜索"
+            value={filter.nickname ?? ""}
+            onChange={(val) => setFilter((p) => ({ ...p, nickname: val }))}
+          />
+          <IconInputRow
+            icon={<MessageCircle />}
+            numeric
+            className="flex-1"
+            placeholder="输入完整 QQ 号搜索"
+            value={filter.qq ?? ""}
+            onChange={(val) => setFilter((p) => ({ ...p, qq: val }))}
+          />
+          <NatureButton onClick={handleSearchClick}>搜索</NatureButton>
+          <NatureButton variant="rose" onClick={handleReset}>
+            清除
           </NatureButton>
-        )}
+          {checkUserRoles(currUser, ["admin"]) && (
+            <NatureButton variant="cloud" onClick={handleNavigeteToInvitor}>
+              邀请
+            </NatureButton>
+          )}
+        </div>
+
+        {/** 职位选择区 */}
+        <div
+          className={cn(
+            "mb-2 flex h-10 w-full flex-row",
+            "items-center space-x-2",
+            "px-16",
+          )}
+        >
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isTranslator === true}
+            onChange={handleToggleTranslator}
+            className="flex-1"
+          >
+            翻译
+          </NatureSwitchButton>
+
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isProofreader === true}
+            onChange={handleToggleProofreader}
+            className="flex-1"
+          >
+            校对
+          </NatureSwitchButton>
+
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isTypesetter === true}
+            onChange={handleToggleTypesetter}
+            className="flex-1"
+          >
+            嵌字
+          </NatureSwitchButton>
+
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isRedrawer === true}
+            onChange={handleToggleRedrawer}
+            className="flex-1"
+          >
+            美工
+          </NatureSwitchButton>
+
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isReviewer === true}
+            onChange={handleToggleReviewer}
+            className="flex-1"
+          >
+            监修
+          </NatureSwitchButton>
+
+          <NatureSwitchButton
+            variant="cloud"
+            checked={filter.isUploader === true}
+            onChange={handleToggleUploader}
+            className="flex-1"
+          >
+            上传
+          </NatureSwitchButton>
+        </div>
       </div>
 
       {/* 列表区 */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto bg-transparent py-2"
+        className={cn(
+          "flex-1 overflow-y-auto bg-transparent py-2",
+          "mt-3 border-t-2 border-gray-200",
+        )}
       >
-        <div className="grid grid-cols-[repeat(auto-fill,400px)] justify-center gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,340px)] justify-center gap-4">
           {userList.map((user) => (
-            <UserCard key={user.qq} user={user} />
+            <UserCard
+              key={user.qq}
+              user={user}
+              onClick={() => handleUserCardClick(user.id)}
+            />
           ))}
         </div>
 

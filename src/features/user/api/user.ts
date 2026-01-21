@@ -40,3 +40,9 @@ export const fetchUsers = async (opt: FilterOpt) => {
 
   return reply.map(userInfoFromRaw) as UserInfo[];
 };
+
+export const fetchUser = async (userId: string) => {
+  const reply: RawUserInfo = await httpClient.get(`/users/${userId}`);
+
+  return userInfoFromRaw(reply) as UserInfo;
+};

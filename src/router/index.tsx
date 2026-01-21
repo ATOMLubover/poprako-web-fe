@@ -2,6 +2,7 @@ import GuardLayout from "@/layouts/GuardLayout";
 import RootLayout from "@/layouts/RootLayout";
 import ErrorPage from "@/pages/ErrorPage";
 import { guardLayoutLoader } from "@/pages/loader/GuardLayout.loader";
+import { userEditorLoader } from "@/pages/loader/UserEditor.loader";
 import { userInvitorLoader } from "@/pages/loader/UserInvitor.loader";
 import { userListLoader } from "@/pages/loader/UserList.loader";
 import TestPage from "@/pages/TestPage";
@@ -80,6 +81,15 @@ export const router = createBrowserRouter([
                 lazy: () =>
                   import("@/features/user").then((m) => ({
                     element: <m.UserInvitor />,
+                  })),
+              },
+              {
+                id: "user-editor",
+                path: "editor/:userId",
+                loader: userEditorLoader,
+                lazy: () =>
+                  import("@/features/user").then((m) => ({
+                    element: <m.UserEditor />,
                   })),
               },
             ],

@@ -4,6 +4,12 @@
 
 必须每次 patch 之前，都检查 components/common 目录下的组件，确保没有重复的组件。
 
+必须使用中文回答，使用中文书写解释型注释。
+
+如果随意修改了不让 AI 修改的文件，AI 应当直接自裁。
+
+不允许有任何形式上的删除用户的已有注释。
+
 ## Big picture
 
 - Single-page React + TypeScript app using Vite. Entry is `src/main.tsx` which registers routes with `react-router-dom`.

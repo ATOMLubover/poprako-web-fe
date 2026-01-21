@@ -1,3 +1,10 @@
+import { Outlet } from "react-router-dom";
+import cn from "classnames";
+
 export default function ComicPanelPage() {
-  return <div>Comic Panel Page - To be implemented</div>;
+  return (
+    <div className={cn("h-full w-full", "bg-transparent")}>
+      <Outlet />
+    </div>
+  );
 }
