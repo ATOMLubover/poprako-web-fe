@@ -57,7 +57,7 @@ export type ComicInfo = {
 export type GetComicsOpt = {
   author?: string;
   title?: string;
-  worksetId?: string;
+  worksetIndex?: string;
   index?: number;
 
   translatingNotStarted?: boolean;

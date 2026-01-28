@@ -1,8 +1,11 @@
+import httpClient from "@/utils/httpClient";
 import type {
   ComicBrief,
   ComicInfo,
   GetComicsOpt as FilterOpt,
 } from "../types/comic";
+import type { RawComicBrief } from "../types/rawComic";
+import { comicBriefFromRaw } from "../utils/comic";
 
 export const fetchComicInfo = async (comicId: string) => {
   // FIXME
@@ -37,136 +40,56 @@ export const fetchComicInfo = async (comicId: string) => {
   } as unknown as ComicInfo;
 };
 
-export const fetchComicBriefList = async (_opt: FilterOpt) => {
-  // FIXME
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  // 引用参数以避免未使用警告
-  void _opt;
+export const fetchComicBriefList = async (opt: FilterOpt) => {
+  type QueryArgs = {
+    aut?: string;
+    tit?: string;
+    widx?: string;
+    idx?: string;
+    auid?: string;
+    tsl_pending?: boolean;
+    tsl_wip?: boolean;
+    tsl_fin?: boolean;
+    pr_pending?: boolean;
+    pr_wip?: boolean;
+    pr_fin?: boolean;
+    tst_pending?: boolean;
+    tst_wip?: boolean;
+    tst_fin?: boolean;
+    rv_pending?: boolean;
+    rv_fin?: boolean;
+    ul_pending?: boolean;
+    ul_fin?: boolean;
+    offset: number;
+    limit: number;
+  };
 
-  const authors = [
-    "手塚治虫",
-    "鳥山明",
-    "尾田栄一郎",
-    "岸本斉史",
-    "岸辺露伴",
-    "冨樫義博",
-    "久保帯人",
-    "荒川弘",
-    "高橋留美子",
-    "CLAMP",
-    "非常に長い作者の名前でテストするために作った架空の名前",
-  ];
-  const titles = [
-    // "ドラゴンボール",
-    // "ONE PIECE",
-    // "NARUTO",
-    // "ジョジョの奇妙な冒険",
-    // "HUNTER×HUNTER",
-    // "BLEACH",
-    // "鋼の錬金術師",
-    // "犬夜叉",
-    // "魔法騎士レイアース",
-    "これは非常に長い漫画のタイトルで、UIのテストのために作った架空のタイトルです",
-    // "進撃の巨人",
-    // "東京喰種",
-    // "僕のヒーローアカデミア",
-    // "鬼滅の刃",
-    // "SPY×FAMILY",
-  ];
-  const worksetIds = [
-    "workset_001",
-    "workset_002",
-    "workset_003",
-    "workset_004",
-    "workset_005",
-  ];
+  const Args: QueryArgs = {
+    offset: opt.offset,
+    limit: opt.limit,
 
-  const mockComics: ComicBrief[] = [];
-  const baseTime = 1672531200; // 2023-01-01 00:00:00 UTC in seconds
+    aut: opt.author,
+    tit: opt.title,
+    widx: opt.worksetIndex,
+    idx: opt.index?.toString(),
+    tsl_pending: opt.translatingNotStarted,
+    tsl_wip: opt.translatingInProgress,
+    tsl_fin: opt.translatingCompleted,
+    pr_pending: opt.proofreadingNotStarted,
+    pr_wip: opt.proofreadingInProgress,
+    pr_fin: opt.proofreadingCompleted,
+    tst_pending: opt.typesettingNotStarted,
+    tst_wip: opt.typesettingInProgress,
+    tst_fin: opt.typesettingCompleted,
+    rv_pending: opt.reviewingNotStarted,
+    rv_fin: opt.reviewingCompleted,
+    ul_pending: opt.uploadingNotStarted,
+    ul_fin: opt.uploadingCompleted,
+  };
 
-  for (let i = 0; i < 20; i++) {
-    const author = authors[Math.floor(Math.random() * authors.length)];
-    const title = titles[Math.floor(Math.random() * titles.length)];
-    const worksetId = worksetIds[Math.floor(Math.random() * worksetIds.length)];
-    const worksetIndex = Math.floor(Math.random() * 10) + 1;
-    const index = i + 1;
+  const reply: RawComicBrief[] = await httpClient.get("/comics", {
+    params: Args,
+  });
 
-    // 先使用秒为单位的数字进行计算，最后转换为 Date
-    const createdAtSec =
-      baseTime + Math.floor(Math.random() * (365 * 24 * 3600 * 3)); // Random within 3 years
-
-    const translatingStartedAtSec =
-      Math.random() > 0.2 ? createdAtSec : undefined;
-    const translatingCompletedAtSec =
-      translatingStartedAtSec && Math.random() > 0.3
-        ? translatingStartedAtSec + Math.floor(Math.random() * 86400 * 7)
-        : undefined;
-    const proofreadingStartedAtSec =
-      translatingCompletedAtSec ||
-      (Math.random() > 0.4 ? createdAtSec : undefined);
-    const proofreadingCompletedAtSec =
-      proofreadingStartedAtSec && Math.random() > 0.3
-        ? proofreadingStartedAtSec + Math.floor(Math.random() * 86400 * 5)
-        : undefined;
-    const typesettingStartedAtSec =
-      proofreadingCompletedAtSec ||
-      (Math.random() > 0.4 ? createdAtSec : undefined);
-    const typesettingCompletedAtSec =
-      typesettingStartedAtSec && Math.random() > 0.3
-        ? typesettingStartedAtSec + Math.floor(Math.random() * 86400 * 3)
-        : undefined;
-    const reviewingCompletedAtSec =
-      typesettingCompletedAtSec && Math.random() > 0.2
-        ? typesettingCompletedAtSec + Math.floor(Math.random() * 86400 * 2)
-        : undefined;
-    const uploadingCompletedAtSec =
-      reviewingCompletedAtSec && Math.random() > 0.1
-        ? reviewingCompletedAtSec + Math.floor(Math.random() * 86400 * 1)
-        : undefined;
-
-    const updatedAtSec =
-      uploadingCompletedAtSec ||
-      reviewingCompletedAtSec ||
-      typesettingCompletedAtSec ||
-      proofreadingCompletedAtSec ||
-      translatingCompletedAtSec ||
-      createdAtSec;
-
-    mockComics.push({
-      id: `comic_${String(i + 1).padStart(3, "0")}`,
-      worksetId,
-      worksetIndex,
-      index,
-      author,
-      title,
-      translatingStartedAt: translatingStartedAtSec
-        ? new Date(translatingStartedAtSec * 1000)
-        : undefined,
-      translatingCompletedAt: translatingCompletedAtSec
-        ? new Date(translatingCompletedAtSec * 1000)
-        : undefined,
-      proofreadingStartedAt: proofreadingStartedAtSec
-        ? new Date(proofreadingStartedAtSec * 1000)
-        : undefined,
-      proofreadingCompletedAt: proofreadingCompletedAtSec
-        ? new Date(proofreadingCompletedAtSec * 1000)
-        : undefined,
-      typesettingStartedAt: typesettingStartedAtSec
-        ? new Date(typesettingStartedAtSec * 1000)
-        : undefined,
-      typesettingCompletedAt: typesettingCompletedAtSec
-        ? new Date(typesettingCompletedAtSec * 1000)
-        : undefined,
-      reviewingCompletedAt: reviewingCompletedAtSec
-        ? new Date(reviewingCompletedAtSec * 1000)
-        : undefined,
-      uploadingCompletedAt: uploadingCompletedAtSec
-        ? new Date(uploadingCompletedAtSec * 1000)
-        : undefined,
-      createdAt: new Date(createdAtSec * 1000),
-      updatedAt: new Date(updatedAtSec * 1000),
-    });
-  }
-
-  return mockComics;
+  return reply.map(comicBriefFromRaw) as ComicBrief[];
 };

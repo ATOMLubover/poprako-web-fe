@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GetComicsOpt } from "../types/comic";
 import IconInputRow from "@/components/common/IconInputRow";
-import { Search } from "lucide-react";
+import { Hash, Search, User, Layers } from "lucide-react";
+import { retryWithExponentialBackoff } from "@/utils/retry";
+import { NatureSelect, type Option } from "@/components/common/NatureSelect";
 import NatureButton from "@/components/common/NatureButton";
 import { useToast } from "@/components/common/NotificationToast";
 import { fetchComicBriefList } from "../api/comic";
@@ -15,9 +17,50 @@ import cn from "classnames";
 import type { UserInfo } from "@/types/user";
 
 export default function ComicList() {
+  // 工作流阶段选项定义
+  const translatingOptions: Option[] = [
+    { id: "all", text: "全部" },
+    { id: "not_started", text: "未开始" },
+    { id: "in_progress", text: "进行中" },
+    { id: "completed", text: "已完成" },
+  ];
+
+  const proofreadingOptions: Option[] = [
+    { id: "all", text: "全部" },
+    { id: "not_started", text: "未开始" },
+    { id: "in_progress", text: "进行中" },
+    { id: "completed", text: "已完成" },
+  ];
+
+  const typesettingOptions: Option[] = [
+    { id: "all", text: "全部" },
+    { id: "not_started", text: "未开始" },
+    { id: "in_progress", text: "进行中" },
+    { id: "completed", text: "已完成" },
+  ];
+
+  const reviewingOptions: Option[] = [
+    { id: "all", text: "全部" },
+    { id: "not_started", text: "未开始" },
+    { id: "completed", text: "已完成" },
+  ];
+
+  const uploadingOptions: Option[] = [
+    { id: "all", text: "全部" },
+    { id: "not_started", text: "未开始" },
+    { id: "completed", text: "已完成" },
+  ];
+
   const [isLoading, setIsLoading] = useState(false);
   const [comicList, setComicList] = useState<ComicBrief[]>([]);
   const [hasMore, setHasMore] = useState(true);
+
+  // 工作流阶段当前选择的状态（用于控制 NatureSelect）
+  const [translatingFilter, setTranslatingFilter] = useState<string>("all");
+  const [proofreadingFilter, setProofreadingFilter] = useState<string>("all");
+  const [typesettingFilter, setTypesettingFilter] = useState<string>("all");
+  const [reviewingFilter, setReviewingFilter] = useState<string>("all");
+  const [uploadingFilter, setUploadingFilter] = useState<string>("all");
 
   // 使用 Ref 来实时追踪 offset，避免闭包问题和不必要的渲染
   const offsetRef = useRef(0);
@@ -59,7 +102,13 @@ export default function ComicList() {
     async (currentFilter: GetComicsOpt, append: boolean) => {
       setIsLoading(true);
       try {
-        const resList = await fetchComicBriefList(currentFilter);
+        // 使用带指数退避的重试机制（最多重试 3 次）
+        const resList = await retryWithExponentialBackoff(
+          () => fetchComicBriefList(currentFilter),
+          3,
+          1000,
+        );
+
         if (resList.length === 0) {
           // 如果是首次请求（offset 为 0）或非追加模式，应该替换为空列表
           if (!append || currentFilter.offset === 0) {
@@ -82,7 +131,9 @@ export default function ComicList() {
         }
       } catch (error) {
         console.log("Load Comics Error:", error);
-        showToast("error", "获取漫画失败", 3000);
+        showToast("error", "获取漫画完全失败", 3000);
+        // 请求失败后，阻止继续向下滑动加载（让哨兵节点失效）
+        setHasMore(false);
       } finally {
         setIsLoading(false);
       }
@@ -138,13 +189,31 @@ export default function ComicList() {
     const resetFilter: GetComicsOpt = {
       author: undefined,
       title: undefined,
-      worksetId: undefined,
+      worksetIndex: undefined,
       index: undefined,
+      translatingNotStarted: undefined,
+      translatingInProgress: undefined,
+      translatingCompleted: undefined,
+      proofreadingNotStarted: undefined,
+      proofreadingInProgress: undefined,
+      proofreadingCompleted: undefined,
+      typesettingNotStarted: undefined,
+      typesettingInProgress: undefined,
+      typesettingCompleted: undefined,
+      reviewingNotStarted: undefined,
+      reviewingCompleted: undefined,
+      uploadingNotStarted: undefined,
+      uploadingCompleted: undefined,
       limit: filter.limit,
       offset: 0,
     };
 
     setFilter(resetFilter);
+    setTranslatingFilter("all");
+    setProofreadingFilter("all");
+    setTypesettingFilter("all");
+    setReviewingFilter("all");
+    setUploadingFilter("all");
     offsetRef.current = 0;
     setHasMore(true);
     loadComics(resetFilter, false);
@@ -163,6 +232,55 @@ export default function ComicList() {
     navigate(`/comic-panel/detail/${comicId}`);
   };
 
+  // 工作流阶段筛选器处理函数
+  const handleTranslatingChange = (opt: Option) => {
+    setTranslatingFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      translatingNotStarted: opt.id === "not_started" ? true : undefined,
+      translatingInProgress: opt.id === "in_progress" ? true : undefined,
+      translatingCompleted: opt.id === "completed" ? true : undefined,
+    }));
+  };
+
+  const handleProofreadingChange = (opt: Option) => {
+    setProofreadingFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      proofreadingNotStarted: opt.id === "not_started" ? true : undefined,
+      proofreadingInProgress: opt.id === "in_progress" ? true : undefined,
+      proofreadingCompleted: opt.id === "completed" ? true : undefined,
+    }));
+  };
+
+  const handleTypesettingChange = (opt: Option) => {
+    setTypesettingFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      typesettingNotStarted: opt.id === "not_started" ? true : undefined,
+      typesettingInProgress: opt.id === "in_progress" ? true : undefined,
+      typesettingCompleted: opt.id === "completed" ? true : undefined,
+    }));
+  };
+
+  const handleReviewingChange = (opt: Option) => {
+    setReviewingFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      reviewingNotStarted: opt.id === "not_started" ? true : undefined,
+      reviewingCompleted: opt.id === "completed" ? true : undefined,
+    }));
+  };
+
+  const handleUploadingChange = (opt: Option) => {
+    setUploadingFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      uploadingNotStarted: opt.id === "not_started" ? true : undefined,
+      uploadingCompleted: opt.id === "completed" ? true : undefined,
+    }));
+  };
+
   const currUser: UserInfo | null = useAppStore((s) => s.currUser);
   if (!currUser) {
     return <Navigate to="/login" replace />;
@@ -175,11 +293,38 @@ export default function ComicList() {
         {/* 搜索栏 */}
         <div className="flex h-12 w-full flex-row items-center space-x-2 px-14">
           <IconInputRow
+            icon={<User />}
+            className="flex-1"
+            placeholder="输入作者名搜索"
+            value={filter.author ?? ""}
+            onChange={(val) => setFilter((p) => ({ ...p, author: val }))}
+          />
+          <IconInputRow
             icon={<Search />}
             className="flex-1"
-            placeholder="输入关键字搜索（暂未实现）"
+            placeholder="输入标题搜索"
             value={filter.title ?? ""}
             onChange={(val) => setFilter((p) => ({ ...p, title: val }))}
+          />
+          <IconInputRow
+            icon={<Layers />}
+            className="flex-1"
+            placeholder="作品集序号"
+            value={filter.worksetIndex ?? ""}
+            onChange={(val) => setFilter((p) => ({ ...p, worksetIndex: val }))}
+          />
+          <IconInputRow
+            icon={<Hash />}
+            numeric
+            className="flex-1"
+            placeholder="漫画序号"
+            value={filter.index?.toString() ?? ""}
+            onChange={(val) =>
+              setFilter((p) => ({
+                ...p,
+                index: val ? parseInt(val, 10) : undefined,
+              }))
+            }
           />
           <NatureButton onClick={handleSearchClick}>搜索</NatureButton>
           <NatureButton variant="rose" onClick={handleReset}>
@@ -190,6 +335,75 @@ export default function ComicList() {
               新建
             </NatureButton>
           )}
+        </div>
+
+        {/** 工作流阶段筛选区 */}
+        <div
+          className={cn(
+            "mb-2 flex h-10 w-full flex-row",
+            "items-center space-x-3",
+            "px-16",
+          )}
+        >
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">翻译</span>
+            <NatureSelect
+              hintText="选择状态"
+              options={translatingOptions}
+              currValue={translatingFilter}
+              onChange={handleTranslatingChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
+
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">校对</span>
+            <NatureSelect
+              hintText="选择状态"
+              options={proofreadingOptions}
+              currValue={proofreadingFilter}
+              onChange={handleProofreadingChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
+
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">嵌字</span>
+            <NatureSelect
+              hintText="选择状态"
+              options={typesettingOptions}
+              currValue={typesettingFilter}
+              onChange={handleTypesettingChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
+
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">监修</span>
+            <NatureSelect
+              hintText="选择状态"
+              options={reviewingOptions}
+              currValue={reviewingFilter}
+              onChange={handleReviewingChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
+
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">上传</span>
+            <NatureSelect
+              hintText="选择状态"
+              options={uploadingOptions}
+              currValue={uploadingFilter}
+              onChange={handleUploadingChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
         </div>
       </div>
 
