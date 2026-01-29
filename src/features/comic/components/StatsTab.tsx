@@ -43,21 +43,17 @@ export default function StatsTab(props: Props) {
     <div
       className={cn(
         "flex flex-col items-center justify-center",
-        "w-ful h-full px-2 py-1",
-        "rounded-sm shadow-sm shadow-slate-200",
+        "h-full w-full px-2 py-1.5",
+        "rounded-lg shadow-sm shadow-slate-200",
         borderColor,
-        "border-1",
+        "border-2",
         backgroundClass,
       )}
     >
       {/** 大 value  */}
-      <span className="text-[0.5rem] font-bold text-slate-800">
-        {props.value}
-      </span>
+      <span className="text-base font-bold text-slate-800">{props.value}</span>
       {/** 小 title  */}
-      <span className="text-[0.5rem] font-medium text-slate-400">
-        {props.title}
-      </span>
+      <span className="text-xs font-medium text-slate-500">{props.title}</span>
     </div>
   );
 }

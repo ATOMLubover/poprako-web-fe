@@ -1,0 +1,55 @@
+import httpClient from "@/utils/httpClient";
+import type { ComicAsgnInfo } from "../types/comic";
+
+// 后端返回的原始任务分配数据格式
+type RawComicAsgnInfo = {
+  id: string;
+  comic_id: string;
+  user_id: string;
+  user_nickname: string;
+  assigned_translator_at?: number;
+  assigned_proofreader_at?: number;
+  assigned_typesetter_at?: number;
+  assigned_redrawer_at?: number;
+  assigned_reviewer_at?: number;
+  created_at: number;
+  updated_at: number;
+};
+
+// 将后端原始数据转换为前端类型
+const asgnFromRaw = (raw: RawComicAsgnInfo): ComicAsgnInfo => ({
+  id: raw.id,
+  comicId: raw.comic_id,
+  assigneeId: raw.user_id,
+  assigneeNickname: raw.user_nickname,
+  isTranslator: raw.assigned_translator_at !== undefined,
+  isProofreader: raw.assigned_proofreader_at !== undefined,
+  isTypesetter: raw.assigned_typesetter_at !== undefined,
+  isRedrawer: raw.assigned_redrawer_at !== undefined,
+  isReviewer: raw.assigned_reviewer_at !== undefined,
+  createdAt: new Date(raw.created_at * 1000),
+  updatedAt: new Date(raw.updated_at * 1000),
+});
+
+/**
+ * 获取指定漫画的所有任务分配列表
+ * @param comicId 漫画 ID
+ * @param limit 最大返回数量，默认 10000（模拟获取全部）
+ * @returns 任务分配信息数组
+ */
+export const getComicAssignments = async (
+  comicId: string,
+  limit: number = 10000,
+): Promise<ComicAsgnInfo[]> => {
+  const reply: RawComicAsgnInfo[] = await httpClient.get(
+    `/comics/${comicId}/assignments`,
+    {
+      params: {
+        offset: 0,
+        limit,
+      },
+    },
+  );
+
+  return reply.map(asgnFromRaw);
+};

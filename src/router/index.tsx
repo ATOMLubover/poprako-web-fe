@@ -6,7 +6,11 @@ import { userEditorLoader } from "@/pages/loader/UserEditor.loader";
 import { userInvitorLoader } from "@/pages/loader/UserInvitor.loader";
 import { userListLoader } from "@/pages/loader/UserList.loader";
 import TestPage from "@/pages/TestPage";
-import { createBrowserRouter, redirect } from "react-router-dom";
+import {
+  createBrowserRouter,
+  redirect,
+  type LoaderFunctionArgs,
+} from "react-router-dom";
 
 export const router = createBrowserRouter([
   {
@@ -65,6 +69,20 @@ export const router = createBrowserRouter([
                   import("@/features/comic").then((m) => ({
                     element: <m.ComicList />,
                   })),
+              },
+              {
+                id: "comic-detail",
+                path: "detail/:comicId",
+                loader: ({ params }) =>
+                  import("@/pages/loader/ComicDetail.loader").then((m) =>
+                    m.comicDetailLoader({ params } as LoaderFunctionArgs),
+                  ),
+                lazy: () =>
+                  import("@/features/comic/components/ComicDetail").then(
+                    (m) => ({
+                      element: <m.default />,
+                    }),
+                  ),
               },
             ],
           },

@@ -81,3 +81,31 @@ export type GetComicsOpt = {
   offset: number;
   limit: number;
 };
+
+// 漫画页面信息
+export type ComicPageInfo = {
+  id: string;
+  comicId: string;
+  index: number;
+  ossUrl: string;
+  uploaded: boolean;
+  inboxUnitCount: number;
+  outboxUnitCount: number;
+  translatedUnitCount: number;
+  provedUnitCount: number;
+};
+
+// 漫画任务分配信息
+export type ComicAsgnInfo = {
+  id: string;
+  comicId: string;
+  assigneeId: string;
+  assigneeNickname: string;
+  isTranslator: boolean;
+  isProofreader: boolean;
+  isTypesetter: boolean;
+  isRedrawer: boolean;
+  isReviewer: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};

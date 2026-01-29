@@ -1,4 +1,5 @@
 import cn from "classnames";
+import { useNavigate } from "react-router-dom";
 import type { ComicBrief } from "../types/comic";
 import ProgressTag from "./ProgressTag";
 import { getTranslatingStatus } from "../utils/comic";
@@ -14,10 +15,16 @@ type Props = {
 };
 
 export default function ComicBriefCard({ brief }: Props) {
+  const navigate = useNavigate();
   const entireTitle = `[${brief.worksetIndex}-${brief.index}]【${brief.author}】${brief.title}`;
+
+  const handleClick = () => {
+    navigate(`/comic-panel/detail/${brief.id}`);
+  };
 
   return (
     <div
+      onClick={handleClick}
       className={cn(
         "group relative flex h-[80px] w-[560px] flex-col justify-between overflow-hidden rounded-lg",
         "box-border border-2 border-gray-200 bg-white px-4 py-3",

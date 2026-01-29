@@ -4,40 +4,17 @@ import type {
   ComicInfo,
   GetComicsOpt as FilterOpt,
 } from "../types/comic";
-import type { RawComicBrief } from "../types/rawComic";
-import { comicBriefFromRaw } from "../utils/comic";
+import type { RawComicBrief, RawComicInfo } from "../types/rawComic";
+import { comicBriefFromRaw, comicInfoFromRaw } from "../utils/comic";
 
-export const fetchComicInfo = async (comicId: string) => {
-  // FIXME
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  // 返回符合类型定义的 mock：把秒级时间戳转为 Date，并补全必需字段
-  return {
-    id: comicId,
-
-    worksetId: "workset_001",
-    worksetIndex: 1,
-    index: 1,
-
-    creatorId: "creator_001",
-    creatorNickname: "CreatorNick",
-
-    pageCount: Math.floor(Math.random() * 40) + 1,
-
-    author: "Mock Author",
-    title: "Mock Title",
-
-    translatingStartedAt: new Date(1622505600 * 1000),
-    translatingCompletedAt: new Date(1622592000 * 1000),
-    proofreadingStartedAt: new Date(1622678400 * 1000),
-    proofreadingCompletedAt: new Date(1622764800 * 1000),
-    typesettingStartedAt: new Date(1622851200 * 1000),
-    typesettingCompletedAt: new Date(1622937600 * 1000),
-    reviewingCompletedAt: new Date(1623024000 * 1000),
-    uploadingCompletedAt: new Date(1623110400 * 1000),
-
-    createdAt: new Date(1622505600 * 1000),
-    updatedAt: new Date(1623110400 * 1000),
-  } as unknown as ComicInfo;
+/**
+ * 获取指定漫画的详细信息
+ * @param comicId 漫画 ID
+ * @returns 漫画详细信息
+ */
+export const getComic = async (comicId: string): Promise<ComicInfo> => {
+  const reply: RawComicInfo = await httpClient.get(`/comics/${comicId}`);
+  return comicInfoFromRaw(reply);
 };
 
 export const fetchComicBriefList = async (opt: FilterOpt) => {
