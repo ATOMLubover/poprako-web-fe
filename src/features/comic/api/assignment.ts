@@ -53,3 +53,42 @@ export const getComicAssignments = async (
 
   return reply.map(asgnFromRaw);
 };
+
+/**
+ * 创建任务分配（加入项目）
+ * @param comicId 漫画 ID
+ * @param assigneeId 被分配用户 ID
+ * @param roles 角色配置
+ * @returns 创建的分配 ID
+ */
+export const createAssignment = async (
+  comicId: string,
+  assigneeId: string,
+  roles: {
+    isTranslator?: boolean;
+    isProofreader?: boolean;
+    isTypesetter?: boolean;
+    isRedrawer?: boolean;
+    isReviewer?: boolean;
+  },
+): Promise<string> => {
+  const reply: { id: string } = await httpClient.post("/assignments", {
+    comic_id: comicId,
+    assignee_id: assigneeId,
+    is_translator: roles.isTranslator,
+    is_proofreader: roles.isProofreader,
+    is_typesetter: roles.isTypesetter,
+    is_redrawer: roles.isRedrawer,
+    is_reviewer: roles.isReviewer,
+  });
+
+  return reply.id;
+};
+
+/**
+ * 删除任务分配（退出项目）
+ * @param assignmentId 分配 ID
+ */
+export const deleteAssignment = async (assignmentId: string): Promise<void> => {
+  await httpClient.delete(`/assignments/${assignmentId}`);
+};

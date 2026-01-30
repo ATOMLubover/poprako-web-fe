@@ -70,3 +70,42 @@ export const fetchComicBriefList = async (opt: FilterOpt) => {
 
   return reply.map(comicBriefFromRaw) as ComicBrief[];
 };
+
+/**
+ * 更新漫画信息
+ * @param comicId 漫画 ID
+ * @param updates 要更新的字段
+ */
+export const updateComic = async (
+  comicId: string,
+  updates: {
+    author?: string;
+    title?: string;
+    description?: string;
+    comment?: string;
+    translatingStarted?: boolean;
+    translatingCompleted?: boolean;
+    proofreadingStarted?: boolean;
+    proofreadingCompleted?: boolean;
+    typesettingStarted?: boolean;
+    typesettingCompleted?: boolean;
+    reviewingCompleted?: boolean;
+    uploadingCompleted?: boolean;
+  },
+): Promise<void> => {
+  await httpClient.patch(`/comics/${comicId}`, {
+    id: comicId,
+    author: updates.author,
+    title: updates.title,
+    description: updates.description,
+    comment: updates.comment,
+    translating_started: updates.translatingStarted,
+    translating_completed: updates.translatingCompleted,
+    proofreading_started: updates.proofreadingStarted,
+    proofreading_completed: updates.proofreadingCompleted,
+    typesetting_started: updates.typesettingStarted,
+    typesetting_completed: updates.typesettingCompleted,
+    reviewing_completed: updates.reviewingCompleted,
+    uploading_completed: updates.uploadingCompleted,
+  });
+};

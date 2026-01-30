@@ -12,6 +12,8 @@
 
 对于针对 tailwind 的警告，不允许进行任何改正。
 
+所有无法解决的异常，必须使用 showToast 显示，不允许用其他任何 UI 僭越。
+
 ## Big picture
 
 - Single-page React + TypeScript app using Vite. Entry is `src/main.tsx` which registers routes with `react-router-dom`.
