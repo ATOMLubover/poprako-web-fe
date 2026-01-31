@@ -19,7 +19,7 @@ export default function NatureSelect({
   options,
   currValue,
   onChange,
-  maxHeight = 2,
+  maxHeight = 8,
   className = "",
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
@@ -74,20 +74,17 @@ export default function NatureSelect({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "flex w-full items-center justify-between px-4 py-1",
+          "flex h-full w-full items-center justify-between px-4 py-1",
           "rounded-lg font-medium outline-none",
-          "border transition-all duration-300 ease-in-out",
+          "transform-gpu border-2 transition-colors duration-300 ease-in-out",
           // 基础色调：淡白色与石板灰
-          "border-slate-200/60 bg-slate-50/50 text-slate-700 shadow-sm",
+          "border-slate-300/60 bg-slate-50/50 text-slate-700 shadow-sm",
           // 悬停效果：极其微弱的加深和缩放
-          "hover:border-slate-300 hover:bg-white hover:shadow-md",
+          "hover:border-slate-350/70 hover:bg-white hover:shadow-md",
           {
             "border-slate-300 bg-white shadow-md": isOpen,
           },
         )}
-        style={{
-          maxHeight: `${maxHeight}rem`,
-        }}
       >
         <span
           className={cn("truncate", {
@@ -98,7 +95,7 @@ export default function NatureSelect({
         </span>
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-slate-400 transition-transform duration-200",
+            "h-4 w-4 text-slate-400 transition-transform duration-300",
             { "rotate-180": isOpen },
           )}
         />
@@ -108,7 +105,7 @@ export default function NatureSelect({
       <div
         className={cn(
           "absolute z-50 mt-2 w-full overflow-hidden",
-          "origin-top rounded-xl border transition-all duration-300",
+          "origin-top transform-gpu rounded-xl border transition-all duration-300 ease-in-out",
           // 下拉框色调：纯白底色，浅灰边框，较深阴影提升层次
           "border-slate-200/80 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)]",
           {
@@ -117,7 +114,10 @@ export default function NatureSelect({
           },
         )}
       >
-        <div className="scrollbar-thin scrollbar-thumb-slate-200 max-h-full overflow-y-auto py-1">
+        <div
+          className="scrollbar-thin scrollbar-thumb-slate-200 overflow-y-auto py-1"
+          style={{ maxHeight: `${maxHeight}rem` }}
+        >
           {options.map((option) => {
             const isSelected = activeId === option.id;
             return (
@@ -125,7 +125,7 @@ export default function NatureSelect({
                 key={option.id}
                 onClick={() => handleSelect(option)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between px-4 py-2.5 transition-all duration-200",
+                  "flex transform-gpu cursor-pointer items-center justify-between px-4 py-2.5 transition-colors duration-300 ease-in-out",
                   "text-slate-600",
                   {
                     // 选中项：淡淡的灰色背景，不抢眼但有区分度

@@ -1,3 +1,16 @@
+// Workset 作品集信息
+export type WorksetInfo = {
+  id: string;
+  index: number;
+  name: string;
+  comicCount: number;
+  description?: string;
+  creatorId: string;
+  creatorNickname: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export type ComicBrief = {
   id: string;
 
@@ -87,7 +100,7 @@ export type ComicPageInfo = {
   id: string;
   comicId: string;
   index: number;
-  ossUrl: string;
+  ossUrl?: string; // 当 uploaded 为 false 时为 undefined
   uploaded: boolean;
   inboxUnitCount: number;
   outboxUnitCount: number;
@@ -108,4 +121,24 @@ export type ComicAsgnInfo = {
   isReviewer: boolean;
   createdAt: Date;
   updatedAt: Date;
+};
+
+// 预分配参数
+export type PreAsgnArgs = {
+  assigneeId: string;
+  isTranslator?: boolean;
+  isProofreader?: boolean;
+  isTypesetter?: boolean;
+  isRedrawer?: boolean;
+  isReviewer?: boolean;
+};
+
+// 创建漫画参数
+export type CreateComicArgs = {
+  worksetId: string;
+  author: string;
+  title: string;
+  description?: string;
+  comment?: string;
+  preAsgns?: PreAsgnArgs[];
 };

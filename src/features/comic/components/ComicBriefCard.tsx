@@ -26,7 +26,7 @@ export default function ComicBriefCard({ brief }: Props) {
     <div
       onClick={handleClick}
       className={cn(
-        "group relative flex h-[80px] w-[560px] flex-col justify-between overflow-hidden rounded-lg",
+        "group relative flex h-[80px] w-[560px] flex-col justify-center overflow-hidden rounded-lg",
         "box-border border-2 border-gray-200 bg-white px-4 py-3",
         "cursor-pointer",
         "hover:-translate-y-0.5 hover:border-gray-400/50 hover:shadow-md",
@@ -34,7 +34,7 @@ export default function ComicBriefCard({ brief }: Props) {
         "active:bg-gray-100",
       )}
     >
-      {/** 第一行，放置标题和分工进度 */}
+      {/**放置标题和分工进度 */}
       <div className={cn("flex items-center")}>
         {/** 标题最多两行，超过两行时使用多行截断（webkit 多行 clamp） */}
         <span

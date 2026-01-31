@@ -36,9 +36,9 @@ export default function ProgressTag({ phase, status }: Props) {
   return (
     <div
       className={cn(
-        "rounded-sm border-2 px-1 py-0.5 text-[12px] font-medium",
+        "rounded-sm border-2 px-1 text-[12px] font-medium",
         "flex flex-col items-center justify-center",
-        "h-7 w-8",
+        "h-6 w-8",
         statusStyles(status),
       )}
     >

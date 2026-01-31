@@ -42,7 +42,7 @@ export default function PagePreviewList({ pages }: Props) {
                 P{page.index}
               </div>
 
-              {/* 图片 */}
+              {/* 图片 - ossUrl 可能为 undefined，LazyImage 会显示占位 */}
               <LazyImage
                 src={page.ossUrl}
                 alt={`第 ${page.index} 页`}

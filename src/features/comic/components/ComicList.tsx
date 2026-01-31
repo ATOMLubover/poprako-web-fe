@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GetComicsOpt } from "../types/comic";
 import IconInputRow from "@/components/common/IconInputRow";
-import { Hash, Search, User, Layers } from "lucide-react";
+import { Hash, Search, User } from "lucide-react";
 import { retryWithExponentialBackoff } from "@/utils/retry";
 import { NatureSelect, type Option } from "@/components/common/NatureSelect";
 import NatureButton from "@/components/common/NatureButton";
 import { useToast } from "@/components/common/NotificationToast";
 import { fetchComicBriefList } from "../api/comic";
+import { fetchWorksets } from "@/features/comic/api/workset";
 import type { ComicBrief } from "../types/comic";
 import LoadingDots from "@/components/common/LodingDots";
 import ComicBriefCard from "./ComicBriefCard";
@@ -51,6 +52,12 @@ export default function ComicList() {
     { id: "completed", text: "已完成" },
   ];
 
+  // Workset 筛选选项
+  const [worksetOptions, setWorksetOptions] = useState<Option[]>([
+    { id: "all", text: "全部" },
+  ]);
+  const [worksetFilter, setWorksetFilter] = useState<string>("all");
+
   const [isLoading, setIsLoading] = useState(false);
   const [comicList, setComicList] = useState<ComicBrief[]>([]);
   const [hasMore, setHasMore] = useState(true);
@@ -73,6 +80,22 @@ export default function ComicList() {
   const observerTarget = useRef<HTMLDivElement>(null);
 
   const { showToast } = useToast();
+
+  // 获取 workset 列表
+  useEffect(() => {
+    fetchWorksets()
+      .then((worksets) => {
+        const opts = worksets.map((ws) => ({
+          id: ws.index.toString(),
+          text: `${ws.index}. ${ws.name}`,
+        }));
+        setWorksetOptions([{ id: "all", text: "全部" }, ...opts]);
+      })
+      .catch((err) => {
+        console.error("获取作品集列表失败:", err);
+        showToast("error", "获取作品集列表失败", 3000);
+      });
+  }, [showToast]);
 
   // 计算容量：返回建议的 limit（不直接触发网络请求），上限 30
   const calcCapacity = useCallback((): number | undefined => {
@@ -209,6 +232,7 @@ export default function ComicList() {
     };
 
     setFilter(resetFilter);
+    setWorksetFilter("all");
     setTranslatingFilter("all");
     setProofreadingFilter("all");
     setTypesettingFilter("all");
@@ -230,6 +254,15 @@ export default function ComicList() {
   // 卡片点击导航到详情页
   const handleComicCardClick = (comicId: string) => {
     navigate(`/comic-panel/detail/${comicId}`);
+  };
+
+  // Workset 筛选处理
+  const handleWorksetChange = (opt: Option) => {
+    setWorksetFilter(opt.id);
+    setFilter((prev) => ({
+      ...prev,
+      worksetIndex: opt.id === "all" ? undefined : opt.id,
+    }));
   };
 
   // 工作流阶段筛选器处理函数
@@ -307,13 +340,6 @@ export default function ComicList() {
             onChange={(val) => setFilter((p) => ({ ...p, title: val }))}
           />
           <IconInputRow
-            icon={<Layers />}
-            className="flex-1"
-            placeholder="作品集序号"
-            value={filter.worksetIndex ?? ""}
-            onChange={(val) => setFilter((p) => ({ ...p, worksetIndex: val }))}
-          />
-          <IconInputRow
             icon={<Hash />}
             numeric
             className="flex-1"
@@ -345,6 +371,18 @@ export default function ComicList() {
             "px-16",
           )}
         >
+          <div className="flex flex-1 items-center space-x-2">
+            <span className="text-sm font-medium text-slate-600">作品集</span>
+            <NatureSelect
+              hintText="选择作品集"
+              options={worksetOptions}
+              currValue={worksetFilter}
+              onChange={handleWorksetChange}
+              maxHeight={10}
+              className="flex-1"
+            />
+          </div>
+
           <div className="flex flex-1 items-center space-x-2">
             <span className="text-sm font-medium text-slate-600">翻译</span>
             <NatureSelect

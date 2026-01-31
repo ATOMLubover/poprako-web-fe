@@ -14,6 +14,8 @@
 
 所有无法解决的异常，必须使用 showToast 显示，不允许用其他任何 UI 僭越。
 
+必须对 tailwind 的类名进行 cn （classnames 重命名）分组，防止类名在单行内过长。
+
 ## Big picture
 
 - Single-page React + TypeScript app using Vite. Entry is `src/main.tsx` which registers routes with `react-router-dom`.

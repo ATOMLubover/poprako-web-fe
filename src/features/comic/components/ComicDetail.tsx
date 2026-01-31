@@ -8,8 +8,8 @@ import StatsTab from "./StatsTab";
 import TrendChart from "./TrendChart";
 import PagePreviewList from "./PagePreviewList";
 import NatureButton from "@/components/common/NatureButton";
-import NatureModal from "@/components/common/NatureModal";
 import LazyImage from "@/components/common/LazyImage";
+import { useConfirm } from "@/components/common/ConfirmDialog";
 import JoinProjectDialog from "./dialogs/JoinProjectDialog";
 import EditComicDialog from "./dialogs/EditComicDialog";
 import { deleteAssignment } from "../api/assignment";
@@ -41,12 +41,13 @@ export default function ComicDetail() {
   // 对话框状态
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
-  const [isFinishConfirmOpen, setIsFinishConfirmOpen] = useState(false);
 
   // 操作状态
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
+
+  // 确认对话框
+  const { confirm } = useConfirm();
 
   // 检查项目是否已完结
   const isProjectCompleted = !!info.uploadingCompletedAt;
@@ -61,8 +62,11 @@ export default function ComicDetail() {
 
   const entireTitle = `[${info.worksetIndex}-${info.index}]【${info.author}】${info.title}`;
 
-  // 封面图：取第一页的 ossUrl
-  const coverUrl = pages.length > 0 ? pages[0].ossUrl : "";
+  // 封面图：取第一页的 ossUrl（仅当已上传且 URL 有效时）
+  const coverUrl =
+    pages.length > 0 && pages[0].uploaded && pages[0].ossUrl
+      ? pages[0].ossUrl
+      : undefined;
 
   // 辅助函数：获取指定角色的人员名单
   const getAssigneeNames = (
@@ -147,6 +151,33 @@ export default function ComicDetail() {
       return;
     }
 
+    // 阶段名称映射
+    const phaseNames = {
+      translating: "翻译",
+      proofreading: "校对",
+      typesetting: "嵌字",
+      reviewing: "监修",
+    };
+
+    // 监修只有未开始和完成两个状态，其他阶段有开始、进行中、完成三个状态
+    const actionText =
+      phaseKey === "reviewing"
+        ? "完成"
+        : currentStatus === "not_started"
+          ? "开始"
+          : "完成";
+
+    const isConfirmed = await confirm({
+      title: `${actionText}${phaseNames[phaseKey]}阶段`,
+      content: `确定要标记${actionText}${phaseNames[phaseKey]}阶段吗？`,
+      variant: "mist",
+      confirmText: `确定`,
+    });
+
+    if (!isConfirmed) {
+      return;
+    }
+
     try {
       let updates: Parameters<typeof updateComic>[1] = {};
 
@@ -183,11 +214,21 @@ export default function ComicDetail() {
   const handleLeaveProject = async () => {
     if (!currentUserAssignment) return;
 
+    const isConfirmed = await confirm({
+      title: "确认退出项目",
+      content: "确定要退出此项目吗？退出后你将不再参与此项目的任何工作。",
+      variant: "rose",
+      confirmText: "确认退出",
+    });
+
+    if (!isConfirmed) {
+      return;
+    }
+
     setIsLeaving(true);
     try {
       await deleteAssignment(currentUserAssignment.id);
       revalidator.revalidate();
-      setIsLeaveConfirmOpen(false);
     } catch (err) {
       console.error("退出项目失败:", err);
       alert(err instanceof Error ? err.message : "退出项目失败");
@@ -198,11 +239,21 @@ export default function ComicDetail() {
 
   // 完结项目处理
   const handleFinishProject = async () => {
+    const isConfirmed = await confirm({
+      title: "确认完结项目",
+      content: "确定要完结此项目吗？完结后将不能再进行任何修改操作。",
+      variant: "rose",
+      confirmText: "确认完结",
+    });
+
+    if (!isConfirmed) {
+      return;
+    }
+
     setIsFinishing(true);
     try {
       await updateComic(info.id, { uploadingCompleted: true });
       revalidator.revalidate();
-      setIsFinishConfirmOpen(false);
     } catch (err) {
       console.error("完结项目失败:", err);
       alert(err instanceof Error ? err.message : "完结项目失败");
@@ -222,13 +273,7 @@ export default function ComicDetail() {
           )}
           style={{ aspectRatio: "0.7", height: "auto" }}
         >
-          {coverUrl ? (
-            <LazyImage src={coverUrl} alt="封面" className="h-full w-full" />
-          ) : (
-            <div className="flex h-full items-center justify-center bg-gray-100 text-sm text-gray-400">
-              暂无封面
-            </div>
-          )}
+          <LazyImage src={coverUrl} alt="封面" className="h-full w-full" />
         </div>
 
         {/* 顶部操作按钮组 */}
@@ -323,24 +368,26 @@ export default function ComicDetail() {
             {/* 退出项目按钮 - 仅已加入用户可见 */}
             {currentUserAssignment && (
               <NatureButton
-                onClick={() => setIsLeaveConfirmOpen(true)}
+                onClick={handleLeaveProject}
                 variant="rose"
                 minWidth={0}
                 className="w-full"
+                disabled={isLeaving}
               >
-                退出项目
+                {isLeaving ? "退出中..." : "退出项目"}
               </NatureButton>
             )}
 
             {/* 完结项目按钮 - 仅 reviewer 可见 */}
             {isReviewer && (
               <NatureButton
-                onClick={() => setIsFinishConfirmOpen(true)}
+                onClick={handleFinishProject}
                 variant="rose"
                 minWidth={0}
                 className="w-full"
+                disabled={isFinishing}
               >
-                完结项目
+                {isFinishing ? "完结中..." : "完结项目"}
               </NatureButton>
             )}
           </div>
@@ -358,7 +405,7 @@ export default function ComicDetail() {
 
           {/* 分工与统计 */}
           <div className="flex gap-6">
-            {/* 左侧：分工成员 */}
+            {/* 左侧：分工进度与成员 */}
             <div className="flex flex-1 flex-col gap-2">
               {phases.map((phase) => {
                 const canAdvance = canAdvancePhase(
@@ -471,68 +518,6 @@ export default function ComicDetail() {
             onClose={() => setIsEditDialogOpen(false)}
             comic={info}
           />
-
-          {/* 退出项目确认对话框 */}
-          <NatureModal
-            isOpen={isLeaveConfirmOpen}
-            onClose={() => setIsLeaveConfirmOpen(false)}
-            title="确认退出项目"
-          >
-            <div className="space-y-4">
-              <p className="text-sm text-gray-700">
-                确定要退出此项目吗？退出后你将不再参与此项目的任何工作。
-              </p>
-              <div className="flex justify-end gap-2">
-                <NatureButton
-                  onClick={() => setIsLeaveConfirmOpen(false)}
-                  variant="mist"
-                  minWidth={0}
-                  disabled={isLeaving}
-                >
-                  取消
-                </NatureButton>
-                <NatureButton
-                  onClick={handleLeaveProject}
-                  variant="rose"
-                  minWidth={0}
-                  disabled={isLeaving}
-                >
-                  {isLeaving ? "退出中..." : "确认退出"}
-                </NatureButton>
-              </div>
-            </div>
-          </NatureModal>
-
-          {/* 完结项目确认对话框 */}
-          <NatureModal
-            isOpen={isFinishConfirmOpen}
-            onClose={() => setIsFinishConfirmOpen(false)}
-            title="确认完结项目"
-          >
-            <div className="space-y-4">
-              <p className="text-sm text-gray-700">
-                确定要完结此项目吗？完结后将不能再进行任何修改操作。
-              </p>
-              <div className="flex justify-end gap-2">
-                <NatureButton
-                  onClick={() => setIsFinishConfirmOpen(false)}
-                  variant="mist"
-                  minWidth={0}
-                  disabled={isFinishing}
-                >
-                  取消
-                </NatureButton>
-                <NatureButton
-                  onClick={handleFinishProject}
-                  variant="rose"
-                  minWidth={0}
-                  disabled={isFinishing}
-                >
-                  {isFinishing ? "完结中..." : "确认完结"}
-                </NatureButton>
-              </div>
-            </div>
-          </NatureModal>
         </>
       )}
     </div>

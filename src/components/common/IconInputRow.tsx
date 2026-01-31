@@ -44,7 +44,7 @@ export default function IconInputRow({
       {/* 左侧图标 - 绝对定位 */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2",
+          "pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3",
           "text-slate-400 transition-colors duration-200",
           "group-focus-within:text-slate-600",
         )}
@@ -55,9 +55,9 @@ export default function IconInputRow({
       {/* 输入框本体 */}
       <input
         className={cn(
-          "block max-h-6 w-full transition-all duration-200 ease-in-out",
-          "rounded-md py-1 pl-8 text-xs",
-          password ? "pr-8" : "pr-2",
+          "block w-full transition-all duration-200 ease-in-out",
+          "h-9 rounded-md py-2 pl-9 text-sm",
+          password ? "pr-9" : "pr-3",
           "bg-gray-50 text-slate-700 placeholder:text-slate-400",
           "border-2 border-gray-300",
           "shadow-md shadow-slate-100",

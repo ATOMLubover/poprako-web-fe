@@ -1,4 +1,5 @@
 export { default as ComicList } from "./components/ComicList";
+export { default as ComicCreator } from "./components/ComicCreator";
 
 // API 导出
 export { getComic } from "./api/comic";

@@ -3,6 +3,7 @@ import type {
   ComicBrief,
   ComicInfo,
   GetComicsOpt as FilterOpt,
+  CreateComicArgs,
 } from "../types/comic";
 import type { RawComicBrief, RawComicInfo } from "../types/rawComic";
 import { comicBriefFromRaw, comicInfoFromRaw } from "../utils/comic";
@@ -108,4 +109,32 @@ export const updateComic = async (
     reviewing_completed: updates.reviewingCompleted,
     uploading_completed: updates.uploadingCompleted,
   });
+};
+
+/**
+ * 创建新漫画
+ * @param args 创建参数
+ * @returns 新创建的漫画 ID
+ */
+export const createComic = async (args: CreateComicArgs): Promise<string> => {
+  const { worksetId, author, title, description, comment, preAsgns } = args;
+
+  const payload = {
+    workset_id: worksetId,
+    author,
+    title,
+    description,
+    comment,
+    pre_asgns: preAsgns?.map((pa) => ({
+      assignee_id: pa.assigneeId,
+      is_translator: pa.isTranslator,
+      is_proofreader: pa.isProofreader,
+      is_typesetter: pa.isTypesetter,
+      is_redrawer: pa.isRedrawer,
+      is_reviewer: pa.isReviewer,
+    })),
+  };
+
+  const res: { id: string } = await httpClient.post("/comics", payload);
+  return res.id;
 };

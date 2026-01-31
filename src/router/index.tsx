@@ -71,6 +71,14 @@ export const router = createBrowserRouter([
                   })),
               },
               {
+                id: "comic-creator",
+                path: "creator",
+                lazy: () =>
+                  import("@/features/comic").then((m) => ({
+                    element: <m.ComicCreator />,
+                  })),
+              },
+              {
                 id: "comic-detail",
                 path: "detail/:comicId",
                 loader: ({ params }) =>

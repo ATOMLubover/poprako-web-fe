@@ -6,7 +6,7 @@ type RawComicPageInfo = {
   id: string;
   comic_id: string;
   index: number;
-  oss_url: string;
+  oss_url: string; // 当 uploaded 为 false 时，后端返回空字符串
   uploaded: boolean;
   inbox_unit_count: number;
   outbox_unit_count: number;
@@ -19,7 +19,7 @@ const pageFromRaw = (raw: RawComicPageInfo): ComicPageInfo => ({
   id: raw.id,
   comicId: raw.comic_id,
   index: raw.index,
-  ossUrl: raw.oss_url,
+  ossUrl: raw.uploaded && raw.oss_url ? raw.oss_url : undefined, // 过滤空字符串和未上传
   uploaded: raw.uploaded,
   inboxUnitCount: raw.inbox_unit_count,
   outboxUnitCount: raw.outbox_unit_count,
