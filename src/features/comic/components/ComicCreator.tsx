@@ -7,6 +7,7 @@ import IconInputRow from "@/components/common/IconInputRow";
 import NatureButton from "@/components/common/NatureButton";
 import { NatureSelect } from "@/components/common/NatureSelect";
 import { useToast } from "@/components/common/NotificationToast";
+import { useAppStore } from "@/store/app";
 
 import { createComic } from "../api/comic";
 import { createWorkset, fetchWorksets } from "../api/workset";
@@ -28,6 +29,7 @@ type RoleKey = (typeof ROLES)[number]["key"];
 export default function ComicCreator() {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const currUser = useAppStore((state) => state.currUser);
 
   // 基本信息
   const [author, setAuthor] = useState("");
@@ -41,14 +43,17 @@ export default function ComicCreator() {
   const [newWorksetDesc, setNewWorksetDesc] = useState("");
 
   // 预分配逻辑
-  const [activeRole, setActiveRole] = useState<RoleKey>("isTranslator");
-  const [assignments, setAssignments] = useState<Record<RoleKey, UserInfo[]>>({
-    isTranslator: [],
-    isProofreader: [],
-    isTypesetter: [],
-    isRedrawer: [],
-    isReviewer: [],
-  });
+  const [activeRole, setActiveRole] = useState<RoleKey | null>(null);
+  // 初始化时自动将当前用户加入监修
+  const [assignments, setAssignments] = useState<Record<RoleKey, UserInfo[]>>(
+    () => ({
+      isTranslator: [],
+      isProofreader: [],
+      isTypesetter: [],
+      isRedrawer: [],
+      isReviewer: currUser ? [currUser] : [],
+    }),
+  );
 
   const [userSearch, setUserSearch] = useState("");
   const [userResults, setUserResults] = useState<UserInfo[]>([]);
@@ -147,6 +152,10 @@ export default function ComicCreator() {
   };
 
   const addUserToActiveRole = (user: UserInfo) => {
+    if (!activeRole) {
+      showToast("info", "请先选择一个职位");
+      return;
+    }
     if (!checkRoleAuth(user, activeRole)) {
       showToast(
         "error",
@@ -418,25 +427,39 @@ export default function ComicCreator() {
                           ) : (
                             <>
                               {role.label}:{" "}
-                              {users.map((u, idx) => (
-                                <span key={u.id}>
-                                  <span
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setAssignments((prev) => ({
-                                        ...prev,
-                                        [role.key]: prev[role.key].filter(
-                                          (user) => user.id !== u.id,
-                                        ),
-                                      }));
-                                    }}
-                                    className={deleteSpanBase}
-                                  >
-                                    {u.nickname}
+                              {users.map((u, idx) => {
+                                // 当前用户作为监修时不可删除
+                                const isCurrentUserAsReviewer =
+                                  role.key === "isReviewer" &&
+                                  currUser &&
+                                  u.id === currUser.id;
+
+                                return (
+                                  <span key={u.id}>
+                                    {isCurrentUserAsReviewer ? (
+                                      <span className="cursor-default text-gray-600">
+                                        {u.nickname}（你）
+                                      </span>
+                                    ) : (
+                                      <span
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setAssignments((prev) => ({
+                                            ...prev,
+                                            [role.key]: prev[role.key].filter(
+                                              (user) => user.id !== u.id,
+                                            ),
+                                          }));
+                                        }}
+                                        className={deleteSpanBase}
+                                      >
+                                        {u.nickname}
+                                      </span>
+                                    )}
+                                    {idx < users.length - 1 && ", "}
                                   </span>
-                                  {idx < users.length - 1 && ", "}
-                                </span>
-                              ))}
+                                );
+                              })}
                             </>
                           )}
                         </span>

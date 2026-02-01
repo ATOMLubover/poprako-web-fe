@@ -125,6 +125,11 @@ export default function ComicDetail() {
       return false;
     }
 
+    // 监修（总负责人）可以推进任意阶段
+    if (currentUserAssignment.isReviewer) {
+      return true;
+    }
+
     switch (phaseKey) {
       case "translating":
         return currentUserAssignment.isTranslator;
