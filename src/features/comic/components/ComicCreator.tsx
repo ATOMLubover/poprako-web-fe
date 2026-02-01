@@ -13,18 +13,8 @@ import { createComic } from "../api/comic";
 import { createWorkset, fetchWorksets } from "../api/workset";
 import { fetchUsers } from "@/features/user/api/user";
 import type { WorksetInfo, PreAsgnArgs } from "../types/comic";
-import type { UserInfo } from "@/types/user";
-
-// 角色定义
-const ROLES = [
-  { key: "isTranslator", label: "翻译", field: "assignedTranslatorAt" },
-  { key: "isProofreader", label: "校对", field: "assignedProofreaderAt" },
-  { key: "isTypesetter", label: "嵌字", field: "assignedTypesetterAt" },
-  { key: "isRedrawer", label: "美工", field: "assignedRedrawerAt" },
-  { key: "isReviewer", label: "监修", field: "assignedReviewerAt" },
-] as const;
-
-type RoleKey = (typeof ROLES)[number]["key"];
+import type { UserInfo, RoleKey } from "@/types/user";
+import { ROLES } from "@/types/user";
 
 export default function ComicCreator() {
   const navigate = useNavigate();

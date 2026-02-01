@@ -92,3 +92,27 @@ export const createAssignment = async (
 export const deleteAssignment = async (assignmentId: string): Promise<void> => {
   await httpClient.delete(`/assignments/${assignmentId}`);
 };
+
+/**
+ * 更新任务分配
+ * @param assignmentId 分配 ID
+ * @param roles 角色配置
+ */
+export const updateAssignment = async (
+  assignmentId: string,
+  roles: {
+    isTranslator?: boolean;
+    isProofreader?: boolean;
+    isTypesetter?: boolean;
+    isRedrawer?: boolean;
+    isReviewer?: boolean;
+  },
+): Promise<void> => {
+  await httpClient.patch(`/assignments/${assignmentId}`, {
+    is_translator: roles.isTranslator,
+    is_proofreader: roles.isProofreader,
+    is_typesetter: roles.isTypesetter,
+    is_redrawer: roles.isRedrawer,
+    is_reviewer: roles.isReviewer,
+  });
+};
