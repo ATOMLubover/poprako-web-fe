@@ -72,4 +72,13 @@ CLIENT.interceptors.response.use(
   },
 );
 
+// 为 OSS 预签名上传创建独立客户端，避免自动添加额外头部（如 Origin、Authorization）
+// 这些头部会破坏签名验证
+const OSS_CLIENT = axios.create({
+  timeout: 30000, // OSS 上传可能较慢，延长超时
+});
+
+// OSS 客户端不使用通用的请求/响应拦截器
+
+export { OSS_CLIENT };
 export default CLIENT;

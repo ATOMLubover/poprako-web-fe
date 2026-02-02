@@ -92,6 +92,16 @@ export const router = createBrowserRouter([
                     }),
                   ),
               },
+              {
+                id: "comic-page-upload",
+                path: "detail/:comicId/page-upload",
+                lazy: () =>
+                  import("@/features/comic/components/ComicPageUploader").then(
+                    (m) => ({
+                      element: <m.default />,
+                    }),
+                  ),
+              },
             ],
           },
           {

@@ -13,8 +13,8 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>(
     rootMargin: "200px", // 提前 200px 加载
   },
   triggerOnce: boolean = true,
-): [RefObject<T>, boolean] {
-  const ref = useRef<T>(null);
+): [RefObject<T | null>, boolean] {
+  const ref = useRef<T | null>(null);
   const [isIntersecting, setIntersecting] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>(
     return () => {
       observer.disconnect();
     };
-  }, [options.threshold, options.root, options.rootMargin, triggerOnce]);
+  }, [options, triggerOnce]);
 
   return [ref, isIntersecting];
 }

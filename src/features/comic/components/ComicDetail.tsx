@@ -338,11 +338,11 @@ export default function ComicDetail() {
                 </NatureButton>
               )}
 
-              {/* 上传图片按钮 - 暂时保留但不实现，只有 reviewer 可见 */}
+              {/* 上传图片按钮 - 只有 reviewer 可见 */}
               {isReviewer && (
                 <NatureButton
                   onClick={() => {
-                    console.log("上传图片");
+                    navigate(`/comic-panel/detail/${info.id}/page-upload`);
                   }}
                   variant="mist"
                   minWidth={0}

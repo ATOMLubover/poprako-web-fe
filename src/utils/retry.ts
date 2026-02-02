@@ -39,3 +39,30 @@ export async function retryWithExponentialBackoff<T>(
   // 所有重试都失败，抛出最后的错误
   throw lastError;
 }
+
+/**
+ * 固定间隔重试工具函数（不使用指数退避）
+ * @param fn 需要重试的异步函数
+ * @param maxRetries 最大重试次数（默认 5 次）
+ * @param delay 固定延迟时间（毫秒，默认 500ms）
+ * @returns 返回函数执行结果，如果所有重试都失败则抛出最后的错误
+ */
+export async function retryFixed<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = 5,
+  delay: number = 500,
+): Promise<T> {
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxRetries) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  throw lastError;
+}

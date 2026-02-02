@@ -41,3 +41,96 @@ export const getComicPages = async (
 
   return reply.map(pageFromRaw);
 };
+
+// 批量创建页面的请求参数
+type CreatePageReq = {
+  comic_id: string;
+  index: number;
+  image_ext: string;
+};
+
+// 批量创建页面的响应（含预签名 URL）
+type CreatePageRes = {
+  id: string;
+  oss_url: string; // 预签名的 PUT URL
+};
+
+/**
+ * 批量创建页面并获取预签名上传 URL
+ * @param comicId 漫画 ID
+ * @param pages 页面信息数组 { index, imageExt }
+ * @returns 创建结果数组 { id, ossUrl }
+ */
+export const createComicPages = async (
+  comicId: string,
+  pages: { index: number; imageExt: string }[],
+): Promise<{ id: string; ossUrl: string }[]> => {
+  const body: CreatePageReq[] = pages.map((p) => ({
+    comic_id: comicId,
+    index: p.index,
+    image_ext: p.imageExt,
+  }));
+
+  const reply: CreatePageRes[] = await httpClient.post("/pages", body);
+
+  return reply.map((r) => ({ id: r.id, ossUrl: r.oss_url }));
+};
+
+/**
+ * 更新页面上传状态
+ * @param pageId 页面 ID
+ * @param uploaded 是否已上传
+ */
+export const updatePageUploaded = async (
+  pageId: string,
+  uploaded: boolean,
+  imageExt?: string,
+): Promise<void> => {
+  // 当后端要求同时传 `uploaded` 与 `image_ext` 时，按需构造请求体
+  const body: Record<string, unknown> = { uploaded };
+  if (imageExt) {
+    body.image_ext = imageExt;
+  }
+
+  await httpClient.patch(`/pages/${pageId}`, body);
+};
+
+/**
+ * 删除页面
+ * @param pageId 页面 ID
+ */
+export const deleteComicPage = async (pageId: string): Promise<void> => {
+  await httpClient.delete(`/pages/${pageId}`);
+};
+
+// 重新创建页面的请求参数
+type RecreatePageReq = {
+  id: string;
+  image_ext: string;
+};
+
+// 重新创建页面的响应
+type RecreatePageRes = {
+  id: string;
+  oss_url: string;
+};
+
+/**
+ * 重新创建页面（获取新的上传链接）
+ * @param pageId 页面 ID
+ * @param imageExt 图片扩展名
+ * @returns 创建结果 { id, ossUrl }
+ */
+export const recreateComicPage = async (
+  pageId: string,
+  imageExt: string,
+): Promise<{ id: string; ossUrl: string }> => {
+  const body: RecreatePageReq = {
+    id: pageId,
+    image_ext: imageExt,
+  };
+
+  const reply: RecreatePageRes = await httpClient.post("/pages/recreate", body);
+
+  return { id: reply.id, ossUrl: reply.oss_url };
+};
