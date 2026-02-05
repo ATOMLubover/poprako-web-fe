@@ -138,3 +138,15 @@ export const createComic = async (args: CreateComicArgs): Promise<string> => {
   const res: { id: string } = await httpClient.post("/comics", payload);
   return res.id;
 };
+
+/**
+ * 导出漫画翻校数据
+ * @param comicId 漫画 ID
+ * @returns 导出文件的相对 URI（相对于域名根路径）
+ */
+export const exportComic = async (comicId: string): Promise<string> => {
+  const reply: { export_uri: string } = await httpClient.get(
+    `/comics/${comicId}/export`,
+  );
+  return reply.export_uri;
+};

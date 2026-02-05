@@ -1,5 +1,5 @@
 import { useLoaderData, useNavigate, useRevalidator } from "react-router-dom";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import cn from "classnames";
 import type { ComicDetailData } from "@/pages/loader/ComicDetail.loader";
 import type { ComicAsgnInfo } from "@/features/comic/types/comic";
@@ -12,8 +12,14 @@ import LazyImage from "@/components/common/LazyImage";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import JoinProjectDialog from "./dialogs/JoinProjectDialog";
 import EditComicDialog from "./dialogs/EditComicDialog";
+import DownloadProgressModal from "./dialogs/DownloadProgressModal";
 import { deleteAssignment } from "../api/assignment";
 import { updateComic } from "../api/comic";
+import {
+  downloadComicBundle,
+  type DownloadProgress,
+} from "../utils/downloader";
+import { useToast } from "@/components/common/NotificationToast";
 import {
   getTranslationStatus,
   getProofreadingStatus,
@@ -41,13 +47,20 @@ export default function ComicDetail() {
   // 对话框状态
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
 
   // 操作状态
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
 
+  // 下载状态
+  const [downloadProgress, setDownloadProgress] =
+    useState<DownloadProgress | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   // 确认对话框
   const { confirm } = useConfirm();
+  const { showToast } = useToast();
 
   // 检查项目是否已完结
   const isProjectCompleted = !!info.uploadingCompletedAt;
@@ -267,6 +280,73 @@ export default function ComicDetail() {
     }
   };
 
+  // 下载数据处理
+  const handleDownloadData = async () => {
+    // 创建 AbortController
+    abortControllerRef.current = new AbortController();
+
+    // 打开进度 Modal
+    setIsDownloadModalOpen(true);
+    setDownloadProgress({
+      status: "preparing",
+      message: "准备下载...",
+      percent: 0,
+    });
+
+    try {
+      await downloadComicBundle(
+        info.id,
+        entireTitle,
+        pages,
+        abortControllerRef.current.signal,
+        (progress) => {
+          setDownloadProgress(progress);
+        },
+      );
+    } catch (err) {
+      console.error("下载失败:", err);
+      // 提取可读错误信息
+      const msg =
+        typeof err === "string"
+          ? err
+          : err && typeof err === "object" && "message" in err
+            ? (err as Error).message
+            : "下载失败";
+
+      // 终止下载并清理状态
+      if (abortControllerRef.current) {
+        try {
+          abortControllerRef.current.abort();
+        } catch (e) {
+          console.warn("abort error:", e);
+        }
+      }
+
+      showToast("error", msg, 5000);
+      setDownloadProgress({
+        status: "error",
+        message: msg,
+        percent: 0,
+      });
+      setIsDownloadModalOpen(false);
+      abortControllerRef.current = null;
+    }
+  };
+
+  // 取消下载
+  const handleCancelDownload = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+  };
+
+  // 关闭下载 Modal
+  const handleCloseDownloadModal = () => {
+    setIsDownloadModalOpen(false);
+    setDownloadProgress(null);
+    abortControllerRef.current = null;
+  };
+
   return (
     <div className="flex h-full w-full gap-6 overflow-hidden bg-gray-50 p-6">
       {/* 左侧侧边栏：封面 + 操作按钮 */}
@@ -316,9 +396,7 @@ export default function ComicDetail() {
                 currentUserAssignment?.isRedrawer ||
                 currentUserAssignment?.isReviewer) && (
                 <NatureButton
-                  onClick={() => {
-                    // TODO: 实现下载数据逻辑
-                  }}
+                  onClick={handleDownloadData}
                   variant="mist"
                   minWidth={0}
                   className="w-full"
@@ -525,6 +603,14 @@ export default function ComicDetail() {
           />
         </>
       )}
+
+      {/* 下载进度对话框 */}
+      <DownloadProgressModal
+        isOpen={isDownloadModalOpen}
+        progress={downloadProgress}
+        onCancel={handleCancelDownload}
+        onClose={handleCloseDownloadModal}
+      />
     </div>
   );
 }
