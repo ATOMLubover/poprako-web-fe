@@ -39,7 +39,8 @@ export const getComicPages = async (
     `/comics/${comicId}/pages`,
   );
 
-  return reply.map(pageFromRaw);
+  // 先转换再按 index 升序排序，创建副本以防修改原数组
+  return reply.map(pageFromRaw).sort((a, b) => a.index - b.index);
 };
 
 // 批量创建页面的请求参数

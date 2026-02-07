@@ -4,7 +4,8 @@ import { getAuthToken } from "./authStore";
 
 const config: AxiosRequestConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL!,
-  timeout: 10000,
+  // 将请求超时从 10 秒增加到 180 秒（更适合大型或慢速请求）
+  timeout: 180000,
   headers: {
     "Content-Type": "application/json",
   },

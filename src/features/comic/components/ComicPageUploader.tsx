@@ -160,7 +160,15 @@ export default function ComicPageUploader() {
         return;
       }
 
-      // 为上传文件分配顺序索引（不再依赖文件名）
+      // 按文件名自然排序，确保 index 分配与文件名顺序一致
+      imageFiles.sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      );
+
+      // 按文件名排序后分配顺序索引
       const existingIndices = items.map((i) => i.index);
       const maxIndex =
         existingIndices.length > 0 ? Math.max(...existingIndices) : 0;

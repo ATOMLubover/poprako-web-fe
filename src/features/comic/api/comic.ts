@@ -1,4 +1,5 @@
 import httpClient from "@/utils/httpClient";
+import { getAuthToken } from "@/utils/authStore";
 import type {
   ComicBrief,
   ComicInfo,
@@ -16,6 +17,32 @@ import { comicBriefFromRaw, comicInfoFromRaw } from "../utils/comic";
 export const getComic = async (comicId: string): Promise<ComicInfo> => {
   const reply: RawComicInfo = await httpClient.get(`/comics/${comicId}`);
   return comicInfoFromRaw(reply);
+};
+
+export const importComic = async (
+  comicId: string,
+  file: File,
+): Promise<void> => {
+  const formData = new FormData();
+  formData.append("translation_data", file);
+
+  const token = getAuthToken();
+  const headers: HeadersInit = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const baseURL = import.meta.env.VITE_API_BASE_URL || "";
+  const response = await fetch(`${baseURL}/comics/${comicId}/import`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || `上传失败: ${response.status}`);
+  }
 };
 
 export const fetchComicBriefList = async (opt: FilterOpt) => {

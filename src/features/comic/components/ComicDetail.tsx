@@ -13,8 +13,10 @@ import { useConfirm } from "@/components/common/ConfirmDialog";
 import JoinProjectDialog from "./dialogs/JoinProjectDialog";
 import EditComicDialog from "./dialogs/EditComicDialog";
 import DownloadProgressModal from "./dialogs/DownloadProgressModal";
+import UploadDataModal from "./dialogs/UploadDataModal";
 import { deleteAssignment } from "../api/assignment";
 import { updateComic } from "../api/comic";
+import httpClient from "@/utils/httpClient";
 import {
   downloadComicBundle,
   type DownloadProgress,
@@ -48,10 +50,12 @@ export default function ComicDetail() {
   const [isJoinDialogOpen, setIsJoinDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   // 操作状态
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // 下载状态
   const [downloadProgress, setDownloadProgress] =
@@ -280,6 +284,32 @@ export default function ComicDetail() {
     }
   };
 
+  const handleDeleteProject = async () => {
+    const isConfirmed = await confirm({
+      title: "确认删除项目",
+      content: "删除后无法恢复，确定继续吗？",
+      variant: "rose",
+      confirmText: "确认删除",
+    });
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    setIsDeleting(true);
+
+    try {
+      await httpClient.delete(`/comics/${info.id}`);
+      showToast("success", "项目已删除");
+      navigate("/comic-panel");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "删除项目失败";
+      showToast("error", msg);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // 下载数据处理
   const handleDownloadData = async () => {
     // 创建 AbortController
@@ -404,6 +434,21 @@ export default function ComicDetail() {
                   下载数据
                 </NatureButton>
               )}
+
+              {/* 上传数据按钮 - 仅 翻译、校对、监修 可见 */}
+              {(currentUserAssignment?.isTranslator ||
+                currentUserAssignment?.isProofreader ||
+                currentUserAssignment?.isReviewer) && (
+                <NatureButton
+                  onClick={() => setIsUploadModalOpen(true)}
+                  variant="mist"
+                  minWidth={0}
+                  className="w-full"
+                >
+                  上传数据
+                </NatureButton>
+              )}
+
               {/* 修改信息按钮 - 仅 reviewer 可见 */}
               {isReviewer && (
                 <NatureButton
@@ -471,6 +516,17 @@ export default function ComicDetail() {
                 disabled={isFinishing}
               >
                 {isFinishing ? "完结中..." : "完结项目"}
+              </NatureButton>
+            )}
+            {isReviewer && (
+              <NatureButton
+                onClick={handleDeleteProject}
+                variant="rose"
+                minWidth={0}
+                className="w-full"
+                disabled={isDeleting}
+              >
+                {isDeleting ? "删除中..." : "删除项目"}
               </NatureButton>
             )}
           </div>
@@ -610,6 +666,16 @@ export default function ComicDetail() {
         progress={downloadProgress}
         onCancel={handleCancelDownload}
         onClose={handleCloseDownloadModal}
+      />
+
+      {/* 上传数据对话框 */}
+      <UploadDataModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        comicId={info.id}
+        onSuccess={() => {
+          revalidator.revalidate();
+        }}
       />
     </div>
   );
