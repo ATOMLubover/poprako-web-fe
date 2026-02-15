@@ -105,3 +105,31 @@ export const getUploadingStatus = (info: ComicBrief | ComicInfo) => {
   }
   return "not_started";
 };
+
+export const getComicLastUpdatedAt = (comic: ComicBrief | ComicInfo) => {
+  // 依次比较各阶段的 completedAt，取最新的一个作为漫画的 updatedAt
+  // 如果没有任何阶段时间，则回退到 `updatedAt` / `createdAt`（若存在）
+  // 最后仍无可用时间则返回 null
+  const candidates: Date[] = [
+    comic.translatingCompletedAt,
+    comic.proofreadingCompletedAt,
+    comic.typesettingCompletedAt,
+    comic.reviewingCompletedAt,
+    comic.uploadingCompletedAt,
+    // 对于 ComicInfo 可能存在的服务器时间，也一并纳入比较
+    (comic as ComicInfo).updatedAt,
+    (comic as ComicInfo).createdAt,
+  ].filter((d): d is Date => Boolean(d));
+
+  if (candidates.length === 0) {
+    return null;
+  }
+
+  const latestMs = Math.max(...candidates.map((d) => d.getTime()));
+
+  return new Date(latestMs);
+};
+
+export const formatComicTitle = (comic: ComicBrief | ComicInfo) => {
+  return `【${comic.author}】${comic.title}`;
+};

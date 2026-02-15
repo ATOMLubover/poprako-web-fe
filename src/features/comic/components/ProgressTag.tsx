@@ -21,15 +21,15 @@ export default function ProgressTag({ phase, status }: Props) {
   const phaseText = (phase: Phase) => {
     switch (phase) {
       case "translating":
-        return "翻译";
+        return "翻";
       case "proofreading":
-        return "校对";
+        return "校";
       case "typesetting":
-        return "嵌字";
+        return "嵌";
       case "reviewing":
-        return "监修";
+        return "监";
       case "uploading":
-        return "上传";
+        return "传";
     }
   };
 

@@ -1,0 +1,100 @@
+import React from 'react';
+
+const mockAssignments = [
+  { id: '1', assigneeNickname: '张三', isTranslator: true, isProofreader: false, isTypesetter: false, isRedrawer: false, isReviewer: false },
+  { id: '2', assigneeNickname: '李四', isTranslator: true, isProofreader: true, isTypesetter: false, isRedrawer: false, isReviewer: false },
+  { id: '3', assigneeNickname: '王五', isTranslator: false, isProofreader: false, isTypesetter: true, isRedrawer: false, isReviewer: false },
+  { id: '4', assigneeNickname: '赵六', isTranslator: false, isProofreader: false, isTypesetter: false, isRedrawer: true, isReviewer: false },
+  { id: '5', assigneeNickname: '小明', isTranslator: false, isProofreader: false, isTypesetter: false, isRedrawer: false, isReviewer: true },
+];
+
+const mockComic = {
+  title: '示例漫画标题',
+  author: '原作者名称',
+  worksetId: 'WS-001',
+  worksetIndex: 5,
+  index: 12
+};
+
+export default function App() {
+  return (
+    /* 模拟 Modal 的灰色背景遮罩 */
+    <div className="flex items-center justify-center min-h-screen bg-slate-400/50 p-2">
+      <ComicExpand comicBrief={mockComic} assignments={mockAssignments} />
+    </div>
+  );
+}
+
+function ComicExpand({ comicBrief, assignments = [] }) {
+  const getAssigneesByRole = (roleKey) => {
+    return assignments
+      .filter(asgn => asgn[roleKey])
+      .map(asgn => asgn.assigneeNickname)
+      .join('、');
+  };
+
+  const roles = [
+    { label: '翻译', key: 'isTranslator' },
+    { label: '校对', key: 'isProofreader' },
+    { label: '嵌字', key: 'isTypesetter' },
+    { label: '修图', key: 'isRedrawer' },
+    { label: '审核', key: 'isReviewer' },
+  ];
+
+  const mockImages = Array.from({ length: 12 }).map((_, i) => ({
+    id: i,
+    url: `https://picsum.photos/seed/${i + 100}/600/800`
+  }));
+
+  return (
+    /* 添加了 ring 和更明显的 border 以在灰色背景中脱颖而出 */
+    <div className="w-[660px] bg-white rounded-lg shadow-2xl border border-slate-300 ring-1 ring-black/10 flex flex-col overflow-hidden font-sans relative">
+      
+      {/* 上部：图片展示区 */}
+      <div className="pt-2 pb-1 bg-slate-50 border-b border-slate-200/60">
+        <div className="flex overflow-x-auto gap-2 px-2 pb-1 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+          {mockImages.map((img) => (
+            <div 
+              key={img.id} 
+              className="shrink-0 h-[240px] w-[180px] rounded border border-slate-200 overflow-hidden bg-white shadow-sm"
+            >
+              <img 
+                src={img.url} 
+                alt="preview" 
+                className="w-full h-full object-cover select-none pointer-events-none"
+              />
+            </div>
+          ))}
+          <div className="shrink-0 w-4 h-full" />
+        </div>
+      </div>
+
+      {/* 下部：分工区域 */}
+      <div className="px-8 py-3 flex-1 bg-white">
+        {/* 标题 */}
+        <h1 className="text-sm font-bold text-slate-900 mb-2 truncate">
+          {comicBrief.title}
+        </h1>
+
+        {/* 五行分工列表 */}
+        <div className="space-y-0.5 text-xs">
+          {roles.map((role) => {
+            const names = getAssigneesByRole(role.key);
+            return (
+              <div key={role.key} className="flex items-center">
+                <span className="w-10 shrink-0 text-slate-400 font-medium">
+                  {role.label}
+                </span>
+                <span className="mx-2 text-slate-200">|</span>
+                <div className="flex-1 text-slate-700 truncate">
+                  {names || <span className="text-slate-300 italic font-light">尚未分配</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      
+    </div>
+  );
+}

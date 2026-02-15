@@ -43,6 +43,19 @@ export const getComicPages = async (
   return reply.map(pageFromRaw).sort((a, b) => a.index - b.index);
 };
 
+/**
+ * 获取指定漫画的封面信息
+ */
+export const getComicCover = async (
+  comicId: string,
+): Promise<ComicPageInfo> => {
+  const reply: RawComicPageInfo = await httpClient.get(
+    `/comics/${comicId}/cover`,
+  );
+
+  return pageFromRaw(reply);
+};
+
 // 批量创建页面的请求参数
 type CreatePageReq = {
   comic_id: string;

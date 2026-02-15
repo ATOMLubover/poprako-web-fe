@@ -1,11 +1,4 @@
-import {
-  FileText,
-  LayoutDashboard,
-  Settings,
-  Star,
-  User,
-  Wrench,
-} from "lucide-react";
+import { LayoutDashboard, Settings, User } from "lucide-react";
 import type { NavConfig } from "../types/types";
 
 export const MAIN_NAV: NavConfig[] = [
@@ -21,25 +14,25 @@ export const MAIN_NAV: NavConfig[] = [
     icon: User,
     path: "/user-panel",
   },
-  {
-    id: "translator",
-    label: "工作区",
-    icon: FileText,
-    path: "/translator",
-  },
-  {
-    id: "symbols",
-    label: "特殊符号",
-    icon: Star,
-    special: false,
-    path: "/symbols",
-  },
-  {
-    id: "toolbox",
-    label: "工具箱",
-    icon: Wrench,
-    path: "/toolbox",
-  },
+  // {
+  //   id: "translator",
+  //   label: "工作区",
+  //   icon: FileText,
+  //   path: "/translator",
+  // },
+  // {
+  //   id: "symbols",
+  //   label: "特殊符号",
+  //   icon: Star,
+  //   special: false,
+  //   path: "/symbols",
+  // },
+  // {
+  //   id: "toolbox",
+  //   label: "工具箱",
+  //   icon: Wrench,
+  //   path: "/toolbox",
+  // },
 ];
 
 export const FOOTER_NAV: NavConfig = {

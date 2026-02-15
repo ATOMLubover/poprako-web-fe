@@ -38,7 +38,7 @@ export default function ComicBriefCard({ brief }: Props) {
       <div className={cn("flex items-center")}>
         {/** 标题最多两行，超过两行时使用多行截断（webkit 多行 clamp） */}
         <span
-          className="max-w-60 overflow-hidden text-left text-[18px] leading-tight font-semibold"
+          className="max-w-56 overflow-hidden text-left text-[18px] leading-tight font-semibold"
           style={{
             display: "-webkit-box",
             WebkitLineClamp: 2,
@@ -49,7 +49,7 @@ export default function ComicBriefCard({ brief }: Props) {
         </span>
 
         {/** 右对齐，显示五个进度阶段 */}
-        <div className="ml-auto grid w-[210px] grid-cols-5 gap-1 space-x-1">
+        <div className="ml-auto grid w-[230px] grid-cols-5 gap-1 space-x-1">
           <ProgressTag
             phase="translating"
             status={getTranslatingStatus(brief)}

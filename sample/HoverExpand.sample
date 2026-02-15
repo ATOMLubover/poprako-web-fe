@@ -1,0 +1,162 @@
+import React, { useState, useRef, useEffect, ReactNode } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Play, Plus, ChevronDown, ThumbsUp, X } from 'lucide-react';
+
+/**
+ * Data Interface
+ */
+interface CardData {
+  id: number;
+  title: string;
+  category: string;
+  image: string;
+  description: string;
+}
+
+/**
+ * 1. Small Thumbnail Component
+ * Only responsible for simple display
+ */
+const MovieThumbnail: React.FC<{ data: CardData; layoutId: string }> = ({ data, layoutId }) => (
+  <motion.div
+    layoutId={layoutId}
+    className="absolute inset-0 z-10 cursor-pointer overflow-hidden rounded-lg bg-slate-900 shadow-md"
+  >
+    <motion.img
+      layoutId={`img-${data.id}`}
+      src={data.image}
+      alt={data.title}
+      className="w-full h-full object-cover"
+    />
+    <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/90 to-transparent">
+      <p className="text-white text-sm font-medium">{data.title}</p>
+    </div>
+  </motion.div>
+);
+
+/**
+ * 2. Large Detail Component
+ * Responsible for complex interactions and detailed info
+ */
+const MovieDetailCard: React.FC<{ data: CardData; layoutId: string }> = ({ data, layoutId }) => (
+  <motion.div
+    layoutId={layoutId}
+    className="absolute z-50 -top-12 -left-12 w-80 shadow-2xl rounded-xl overflow-hidden bg-slate-900 border border-slate-700"
+    style={{ originX: 0.5, originY: 0.5 }}
+  >
+    <div className="relative h-44 w-full">
+      <motion.img
+        layoutId={`img-${data.id}`}
+        src={data.image}
+        alt={data.title}
+        className="w-full h-full object-cover"
+      />
+    </div>
+
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 0.1 }}
+      className="p-5 space-y-4 text-white"
+    >
+      <div className="flex gap-2">
+        <button className="w-9 h-9 flex items-center justify-center rounded-full bg-white text-black hover:bg-gray-200">
+          <Play size={18} fill="currentColor" />
+        </button>
+        <button className="w-9 h-9 flex items-center justify-center rounded-full border border-slate-600 hover:border-white">
+          <Plus size={18} />
+        </button>
+        <button className="w-9 h-9 flex items-center justify-center rounded-full border border-slate-600 hover:border-white">
+          <ThumbsUp size={16} />
+        </button>
+        <div className="flex-grow" />
+        <button className="w-9 h-9 flex items-center justify-center rounded-full border border-slate-600 hover:border-white">
+          <ChevronDown size={18} />
+        </button>
+      </div>
+      <h3 className="font-bold text-xl">{data.title}</h3>
+      <p className="text-xs text-slate-300 leading-relaxed">{data.description}</p>
+    </motion.div>
+  </motion.div>
+);
+
+/**
+ * 3. Core Logic Wrapper (The Framework)
+ * Using Render Props or children composition
+ */
+interface HoverExpandWrapperProps {
+  data: CardData;
+  renderThumbnail: (props: { layoutId: string }) => ReactNode;
+  renderDetail: (props: { layoutId: string }) => ReactNode;
+  delay?: number;
+}
+
+const HoverExpandWrapper: React.FC<HoverExpandWrapperProps> = ({ 
+  data, 
+  renderThumbnail, 
+  renderDetail, 
+  delay = 2000 
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sharedLayoutId = `card-container-${data.id}`;
+
+  const handleMouseEnter = () => {
+    timerRef.current = setTimeout(() => setIsExpanded(true), delay);
+  };
+
+  const handleMouseLeave = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setIsExpanded(false);
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  return (
+    <div 
+      className="relative w-64 h-36" 
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <AnimatePresence>
+        {!isExpanded ? (
+          renderThumbnail({ layoutId: sharedLayoutId })
+        ) : (
+          renderDetail({ layoutId: sharedLayoutId })
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/**
+ * 4. Usage Example
+ */
+const App: React.FC = () => {
+  const movie = {
+    id: 101,
+    title: "Interstellar",
+    category: "Sci-Fi",
+    image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80",
+    description: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival."
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 p-24 flex gap-10">
+      <HoverExpandWrapper 
+        data={movie}
+        delay={1500}
+        renderThumbnail={({ layoutId }) => (
+          <MovieThumbnail data={movie} layoutId={layoutId} />
+        )}
+        renderDetail={({ layoutId }) => (
+          <MovieDetailCard data={movie} layoutId={layoutId} />
+        )}
+      />
+    </div>
+  );
+};
+
+export default App;

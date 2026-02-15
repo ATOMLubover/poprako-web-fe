@@ -175,7 +175,7 @@ export default function UserInvitor() {
             <IconInputRow
               icon={<MessageCircle />}
               numeric
-              placeholder="请输入待邀请成员的 QQ 号"
+              placeholder="待邀请成员的 QQ 号"
               value={inviteArgs.inviteeQQ}
               onChange={handleInviteeQQChange}
             />
